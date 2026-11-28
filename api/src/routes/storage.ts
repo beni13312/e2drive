@@ -7,28 +7,27 @@ import Config from "../config/config.js";
 
 const router = Router();
 
-// Using a simpler check for now
-router.post("/checkEncryptionPassword", async (req, res) => {
+router.post("/checkAuthKey", async (req, res) => {
     try {
         // check users credentials
-        const {password} = req.body || {};
+        const {authKey} = req.body || {};
         const sessionCookie = req.cookies["session"];
 
-        if (!password){
+        if (!authKey){
             return res.status(400).json({error: "Wrong password"});
         }
 
         const tokenHash = crypto.hash("sha256", sessionCookie);
-        const result =  await db()`SELECT users.password_hash FROM users 
+        const result =  await db()`SELECT users.auth_key_hash FROM users 
                         JOIN sessions ON sessions.user_id = users.id WHERE sessions.token=${tokenHash}`;
-        const storedHash = result[0]?.password_hash;
+        const storedHash = result[0]?.auth_key_hash;
 
         if(!storedHash){
             return res.status(401).json({error: "Invalid Credentials: failed to retrieve data from database"});
         }
 
-
-        const verifyHash = await argon2.verify(storedHash,password);
+        const authKeyBytes:Buffer = Buffer.from(authKey, "base64");
+        const verifyHash = await argon2.verify(storedHash,authKeyBytes);
         if (verifyHash){
             const token = crypto.randomBytes(32).toString("hex");
             const tokenHash = crypto.hash("sha256", token);

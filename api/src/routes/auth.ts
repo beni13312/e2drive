@@ -9,19 +9,19 @@ const router = Router();
 router.post("/login", async (req, res) => {
     try {
         // check users credentials
-        const {email, password} = req.body || {};
-        if (!email || !password){
+        const {email, authKey} = req.body || {};
+        if (!email || !authKey){
             return res.status(400).json({error: "Empty email or password"});
         }
-        const result =  await db()`SELECT password_hash FROM users WHERE email=${email}`;
-        const storedHash = result[0]?.password_hash;
+        const result =  await db()`SELECT auth_key_hash FROM users WHERE email=${email}`;
+        const storedHash = result[0]?.auth_key_hash;
 
         if(!storedHash){
             return res.status(401).json({error: "Invalid Credentials: failed to retrieve data from database"});
         }
 
-
-        const verifyHash = await argon2.verify(storedHash,password);
+        const authKeyBytes:Buffer = Buffer.from(authKey, "base64");
+        const verifyHash = await argon2.verify(storedHash,authKeyBytes);
         if (verifyHash){
             const token = crypto.randomBytes(32).toString("hex");
             const tokenHash = crypto.hash("sha256", token);

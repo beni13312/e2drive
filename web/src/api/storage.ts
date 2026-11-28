@@ -1,8 +1,8 @@
 import {baseURL, api} from "./api.ts";
 
-export async function checkEncryptionPassword(password: string) {
-    return await api.post("/api/storage/checkEncryptionPassword", {
-        password: password,
+export async function checkEncryptionPassword(authkey: string) {
+    return await api.post("/api/storage/checkAuthKey", {
+        authKey: authkey,
     }).then((res)=>{
         return res.data;
     }).catch((error) => {

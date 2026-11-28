@@ -2,7 +2,7 @@ import {login} from "../api/auth.ts";
 import React, {useState, type Dispatch, type SetStateAction} from "react";
 import {useNavigate} from "react-router-dom";
 import Logo from "../assets/logo/logo.svg?react";
-import {generateKDF} from "../core/crypto/kdf.ts";
+import generateKeys from "../core/crypto/generateKeys.ts";
 
 interface Props{
     onLogin: () => void,
@@ -18,12 +18,15 @@ function Login({onLogin, setEncryptionPassword}:Props){
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        const salt = Uint8Array.from(email);
+        const encoder = new TextEncoder();
+        const salt = encoder.encode(email);
         
         // set E2EE encryption key
-        setEncryptionPassword(await generateKDF(password, salt));
+        const keys = await generateKeys.generate(password, salt);
+        setEncryptionPassword(keys.fileKey);
 
-        const result = await login(email, password);
+        const authKeyBase64 = btoa(String.fromCharCode(...keys.authKey));
+        const result = await login(email, authKeyBase64);
         if (result.login){
             onLogin();
             navigate("/storage");

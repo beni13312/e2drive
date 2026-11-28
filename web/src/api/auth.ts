@@ -1,9 +1,9 @@
 import {api} from "./api";
 
-export async function login(email: string, password: string) {
+export async function login(email: string, authKey: string) {
     return await api.post("/api/auth/login", {
         email: email,
-        password: password,
+        authKey: authKey,
     }).then((res)=>{
         return res.data;
     }).catch((error) => {

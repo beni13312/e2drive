@@ -3,7 +3,7 @@ import {BrowserRouter, Routes, Route, Navigate} from "react-router-dom"
 import {useEffect, useState} from "react";
 import Login from "./pages/Login.tsx";
 import PersonalFiles from "./pages/PersonalFiles.tsx";
-import AskEncryptionPassword from "./pages/AskEncryptionPassword.tsx";
+import AskMasterPassword from "./pages/AskMasterPassword.tsx";
 import {validateSession} from "./api/validate.ts";
 
 
@@ -60,7 +60,7 @@ function AppRoutes(){
                     <div></div>
                 ) :
                 (isSessionValid) ?
-                    (encryptionKey.length === 0 ? <AskEncryptionPassword setEncryptionKey={setEncryptionKey}/> :
+                    (encryptionKey.length === 0 ? <AskMasterPassword setEncryptionKey={setEncryptionKey}/> :
                     <PersonalFiles onLogout={() => setIsSessionValid(false)} encryptionKey={encryptionKey}/>) : <Navigate to="/" />
             } />
         </Routes>
