@@ -7,6 +7,7 @@ import FolderIcon from "../assets/icons/folder.svg?react";
 import ContextMenu from "./ContextMenu.tsx";
 import CreateFolder from "./CreateFolder.tsx";
 import E2ee from "../core/crypto/e2ee.ts";
+import FilesSidebar from "./FilesSidebar.tsx";
 
 interface Props {
     encryptionKey:Uint8Array;
@@ -173,8 +174,8 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
         !contextMenu.visible ?
             setContextMenu({
             visible: true,
-            x: 58,
-            y: 145,
+            x: 299,
+            y: 158,
             type: "general"
         }):
         handleContextMenuClose()
@@ -196,7 +197,9 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
     }, []);
 
     return (
-        <div className="files-container h-full overflow-auto flex flex-col pl-5 pb-5 pr-5 m-5 border border-app-border rounded-lg bg-app-card">
+        <div className="files-container h-full flex flex-row  m-5 border border-app-border rounded-lg bg-app-card">
+            <FilesSidebar />
+            <div className="w-full flex-1 min-h-0 float-right p-5 flex flex-col overflow-auto">
             {
                 contextMenu.visible && <ContextMenu
                     ref={contextMenuRef}
@@ -280,6 +283,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
                 </div>
                 )
             }
+            </div>
         </div>
     );
 }

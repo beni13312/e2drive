@@ -169,9 +169,9 @@ function PersonalFiles({onLogout, encryptionKey}:Props){
                                     isProfileDropDown && (
                                         <div className="profile-drop-down w-50 z-1 rounded-lg top-16 right-0 absolute bg-app-bg shadow-[4px_4px_8px_rgba(0,0,0,0.15)]">
                                             <ul>
-                                                <li className="p-2 hover:bg-app-hover hover:rounded-lg flex cursor-pointer"><SettingsIcon className="fill-app-text mr-2"/> Settings</li>
-                                                <li className="p-2 hover:bg-app-hover hover:rounded-lg flex cursor-pointer"><InformationIcon className="fill-app-text mr-2"/> Information</li>
-                                                <li onClick={handleLogOut} className="p-2 hover:bg-app-hover hover:rounded-lg flex cursor-pointer"><LogOutIcon className="fill-app-text mr-2"/> Log out</li>
+                                                <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><SettingsIcon className="fill-app-text"/> Settings</li>
+                                                <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><InformationIcon className="fill-app-text"/> Information</li>
+                                                <li onClick={handleLogOut} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><LogOutIcon className="fill-app-text"/> Log out</li>
                                             </ul>
                                         </div>
                                     )

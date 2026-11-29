@@ -75,19 +75,19 @@ function ContextMenu({ref, eventState, handleUpload, onNewFolder, posX, posY, ty
                   <UploadFile ref={uploadFileRef} eventState={()=> eventState()} handleUpload={handleUpload}/>
                   <UploadFolder ref={uploadFolderRef} eventState={()=> eventState()} handleUpload={handleUpload}/>
                   <ul>
-                      <li onClick={onNewFolder} className="p-2 hover:bg-app-hover hover:rounded-lg flex cursor-pointer"><NewFolderIcon className="fill-app-text mr-2"/> New folder</li>
-                      <li onClick={handleFileUpload} className="p-2 hover:bg-app-hover hover:rounded-lg flex cursor-pointer"><FileUploadIcon className="fill-app-text mr-2"/> File upload</li>
-                      <li onClick={handleFolderUpload} className="p-2 hover:bg-app-hover hover:rounded-lg flex cursor-pointer"><FolderUploadIcon className="fill-app-text mr-2"/> Folder upload</li>
+                      <li onClick={onNewFolder} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><NewFolderIcon className="fill-app-text"/> New folder</li>
+                      <li onClick={handleFileUpload} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><FileUploadIcon className="fill-app-text"/> File upload</li>
+                      <li onClick={handleFolderUpload} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><FolderUploadIcon className="fill-app-text"/> Folder upload</li>
                   </ul>
 
           </>
           ): (
               <>
                   <ul>
-                      <li className="p-2 hover:bg-app-hover hover:rounded-lg flex cursor-pointer"><ViewIcon className="fill-app-text mr-2"/> View</li>
-                      <li className="p-2 hover:bg-app-hover hover:rounded-lg flex cursor-pointer"><EditIcon className="fill-app-text mr-2"/> Rename</li>
-                      <li className="p-2 hover:bg-app-hover hover:rounded-lg flex cursor-pointer"><DownloadIcon className="fill-app-text mr-2"/> Download</li>
-                      <li className="p-2 hover:bg-app-hover hover:rounded-lg flex cursor-pointer"><DeleteIcon className="fill-app-text mr-2"/> Delete</li>
+                      <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><ViewIcon className="fill-app-text"/> View</li>
+                      <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><EditIcon className="fill-app-text"/> Rename</li>
+                      <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DownloadIcon className="fill-app-text"/> Download</li>
+                      <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DeleteIcon className="fill-app-text"/> Delete</li>
                   </ul>
               </>
           )}
