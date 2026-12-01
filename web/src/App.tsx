@@ -60,8 +60,8 @@ function AppRoutes(){
                     <div></div>
                 ) :
                 (isSessionValid) ?
-                    (encryptionKey.length === 0 ? <AskMasterPassword setEncryptionKey={setEncryptionKey}/> :
-                    <PersonalFiles onLogout={() => setIsSessionValid(false)} encryptionKey={encryptionKey}/>) : <Navigate to="/" />
+                    (encryptionKey.length === 0 ? <AskMasterPassword setEncryptionKey={setEncryptionKey} onLogOut={() => setIsSessionValid(false)}/> :
+                    <PersonalFiles onLogOut={() => setIsSessionValid(false)} encryptionKey={encryptionKey}/>) : <Navigate to="/" />
             } />
         </Routes>
     );

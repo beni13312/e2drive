@@ -37,29 +37,29 @@ function Login({onLogin, setEncryptionPassword}:Props){
 
     return (
         <div className="login min-h-screen flex justify-center">
-            <div className="login-container max-w-sm w-full">
-                <div className="logo flex flex-col w-full pb-10 top-1">
-                    <Logo className="flex ml-auto mr-auto size-60 translate-y-8"/>
-                    <div className="flex justify-center text-8xl text-logo-text"><strong>E2</strong>Drive</div>
-                    <div className="flex justify-center text-[27.5px] text-logo-text"><strong>END-TO-END-ENCRYPTED</strong></div>
-
-                </div>
-                <form onSubmit={(e) => handleSubmit(e)}>
-                    <div className="space-y-2">
-                            <input className="login-email border-2 border-app-border px-4 focus:outline-none focus:border-app-border-focus rounded-lg h-12 w-full"
-                                   value={email} onChange={(e)=>
-                            setEmail(e.target.value.toLowerCase())} type="email" placeholder="E-mail"/>
-                            <input className="login-password border-2 border-app-border px-4 focus:outline-none focus:border-app-border-focus rounded-lg h-12 w-full"
-                                   value={password} onChange={(e)=>
-                            setPassword(e.target.value)} type="password" placeholder="Password"/>
-                            <button className="login-submit cursor-pointer hover:bg-accent-hover bg-accent text-white text-lg font-bold rounded-lg h-10 w-full"
-                                   type="submit">Login</button>
-
-                            <div className={`error-box bg-red-400 w-full h-20 p-4 rounded-lg flex items-center ${errorMsg ? "visible" : "invisible"}`}>
-                                <div className="error-message text-white font-bold">{errorMsg}</div>
-                            </div>
+            <div className="login-container max-w-sm">
+                <div className="rounded-lg bg-app-card m-5 p-5 w-full border border-app-border">
+                    <div className="logo flex flex-col w-full pb-10 top-1">
+                        <Logo className="flex ml-auto mr-auto size-40 translate-y-2"/>
+                        <div className="flex justify-center text-6xl text-logo-text"><strong>E2</strong>Drive</div>
                     </div>
-                </form>
+                    <h1 className="mb-1 text-app-text font-bold text-lg">Log in to E2Drive</h1>
+                    <form onSubmit={(e) => handleSubmit(e)}>
+                        <div className="space-y-2">
+                                <input className="login-email border-2 border-app-border px-4 focus:outline-none focus:border-app-border-focus rounded-lg h-12 w-full"
+                                       value={email} onChange={(e)=>
+                                setEmail(e.target.value.toLowerCase())} type="email" placeholder="E-mail"/>
+                                <input className="login-password border-2 border-app-border px-4 focus:outline-none focus:border-app-border-focus rounded-lg h-12 w-full"
+                                       value={password} onChange={(e)=>
+                                setPassword(e.target.value)} type="password" placeholder="Password"/>
+                            <div className={`error-box w-full h-9 flex items-center ${errorMsg ? "visible" : "invisible"}`}>
+                                <div className="error-message text-red-400 font-bold">{errorMsg}</div>
+                            </div>
+                                <button className="login-submit cursor-pointer hover:bg-accent-hover bg-accent text-on-accent text-lg font-bold rounded-lg h-10 w-full"
+                                       type="submit">Log in</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     )

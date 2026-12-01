@@ -8,7 +8,7 @@ const router = Router();
 
 router.post("/login", async (req, res) => {
     try {
-        // check users credentials
+        // Check users credentials
         const {email, authKey} = req.body || {};
         if (!email || !authKey){
             return res.status(400).json({error: "Empty email or password"});
@@ -17,7 +17,7 @@ router.post("/login", async (req, res) => {
         const storedHash = result[0]?.auth_key_hash;
 
         if(!storedHash){
-            return res.status(401).json({error: "Invalid Credentials: failed to retrieve data from database"});
+            return res.status(401).json({error: "Invalid email or password"});
         }
 
         const authKeyBytes:Buffer = Buffer.from(authKey, "base64");
@@ -37,7 +37,7 @@ router.post("/login", async (req, res) => {
             const currentDate = new Date();
             const expiresAt = new Date(currentDate.getTime() + Config.SESSION_EXPIRES);
 
-            // store session hash and session data in database
+            // Store session hash and session data in database
             const result = await db()`INSERT INTO sessions 
                 (user_id, token, expires_at) 
                 VALUES ((SELECT id FROM users WHERE email=${email}), ${tokenHash}, ${expiresAt})
@@ -46,11 +46,11 @@ router.post("/login", async (req, res) => {
             return res.status(200).json({login: true});
 
         }else{
-            res.status(401).json({error: "Invalid Credentials: passwords are not matching"});
+            res.status(401).json({error: "Invalid email or password"});
         }
     }catch (error){
         console.log(error);
-        res.status(500).json({error: "Failed to retrieve data from database"});
+        res.status(500).json({error: "Something went wrong"});
     }
 
 });
@@ -66,7 +66,7 @@ router.get("/logout", async (req, res) => {
 
         const result = await db()`DELETE FROM sessions WHERE token=${sessionTokenHash}`;
 
-        // remove session cookie from user's browser
+        // Remove session cookie from user's browser
         return res.status(200).cookie("session","",{
             httpOnly: true,
             secure: true,

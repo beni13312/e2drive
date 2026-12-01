@@ -23,7 +23,7 @@ router.post("/checkAuthKey", async (req, res) => {
         const storedHash = result[0]?.auth_key_hash;
 
         if(!storedHash){
-            return res.status(401).json({error: "Invalid Credentials: failed to retrieve data from database"});
+            return res.status(401).json({error: "Password is not matching"});
         }
 
         const authKeyBytes:Buffer = Buffer.from(authKey, "base64");
@@ -35,11 +35,11 @@ router.post("/checkAuthKey", async (req, res) => {
             return res.status(200).json({encryptionPassword: true});
 
         }else{
-            res.status(401).json({error: "Invalid Credentials: password is not matching"});
+            res.status(401).json({error: "Password is not matching"});
         }
     }catch (error){
         console.log(error);
-        res.status(500).json({error: "Failed to retrieve data from database"});
+        res.status(500).json({error: "Something went wrong"});
     }
 });
 
