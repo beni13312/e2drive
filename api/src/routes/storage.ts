@@ -329,9 +329,16 @@ router.get("/downlaod", async (req, res) => {
 
         console.log("fileId", fileId);
 
-        const result = await db()`SELECT 1 FROM files 
+        const result = await db()`SELECT 1 as exists FROM files 
                                     JOIN sessions ON sessions.id=owner_id 
                                     WHERE sessions.token=${tokenHash} AND files.id=${fileId}`;
+
+        if(result[0].exists){
+            // TODO: sending bytes
+        }else{
+            return res.status(404).json({error: "File not found"});
+        }
+
 
     }catch (error){
         console.log(error);

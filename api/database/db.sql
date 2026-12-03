@@ -3,6 +3,8 @@ create table users(
   email text not null unique,
   auth_key_hash text not null,
   name text not null,
+  storage_quota bigint not null,
+  is_admin bool not null default false,
   created_at timestamptz default current_timestamp
 );
 

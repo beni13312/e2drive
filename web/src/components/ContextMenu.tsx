@@ -15,10 +15,12 @@ interface Props {
     onNewFolder: () => void,
     posX: number,
     posY: number,
-    type: "general" | "entry" | string
+    type: "general" | "entry" | string,
+    clickedElementId: string
+    handleDownload: (id:string) => void
 }
 
-function ContextMenu({ref, eventState, handleUpload, onNewFolder, posX, posY, type}:Props){
+function ContextMenu({ref, eventState, handleUpload, onNewFolder, posX, posY, type, handleDownload}:Props){
 
     const uploadFileRef = useRef<HTMLInputElement>(null);
     const uploadFolderRef = useRef<HTMLInputElement>(null);
@@ -86,7 +88,7 @@ function ContextMenu({ref, eventState, handleUpload, onNewFolder, posX, posY, ty
                   <ul>
                       <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><ViewIcon className="fill-app-text"/> View</li>
                       <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><EditIcon className="fill-app-text"/> Rename</li>
-                      <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DownloadIcon className="fill-app-text"/> Download</li>
+                      <li onCLick={()=>handleDownload()} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DownloadIcon className="fill-app-text"/> Download</li>
                       <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DeleteIcon className="fill-app-text"/> Delete</li>
                   </ul>
               </>
