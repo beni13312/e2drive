@@ -192,21 +192,14 @@ router.post("/uploadMetadata", async (req, res) => {
 
         const tokenHash = crypto.hash("sha256", sessionCookie);
 
-        const requestedUploadPathId = String(req.query.id);
-        console.log("Requested pathId: " + requestedUploadPathId);
-
-        if(!requestedUploadPathId){
-            return res.status(400).json({error: "Failed to get requested path"});
-        }
-
         if(!req.body){
             return res.status(400).json({error: "Failed to read request"});
         }
 
-        const pathId:string = requestedUploadPathId ?? "";
-        console.log("folderId", pathId);
-
         const body = req.body;
+
+        const parentId:string = body.parentId ?? "";
+        console.log("parentId: " + parentId);
 
         const filenameBytes:Buffer = Buffer.from(body.filename, "base64");
         const size: number = body.dataSize;
@@ -220,7 +213,7 @@ router.post("/uploadMetadata", async (req, res) => {
                         VALUES (
                         (SELECT users.id FROM users
                         JOIN sessions ON sessions.user_id = users.id WHERE sessions.token=${tokenHash}),
-                                NULLIF(${pathId}, '')::UUID,
+                                NULLIF(${parentId}, '')::UUID,
                                 ${filenameBytes},
                                 ${size},
                                 ${modDate}

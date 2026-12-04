@@ -33,17 +33,29 @@ export async function listFiles(path:string | null) {
     });
 }
 
+/*
+FileList object
+File
+  lastModified: 1783284810115
+  lastModifiedDate: Sun Jul 05 2026 22:53:30 GMT+0200 (Central European Summer Time) {}
+  name: "huffman-coding.cpp"
+  size: 0
+  type: "text/x-c++src"
+  webkitRelativePath: "algorithms/compression/huffman-coding.cpp"
+*/
+
 export async function uploadMetaData(
-    pathId:string | null,
+    parentId:string | null,
     encryptedFilenameBase64:string,
     size: number,
     modDate:string
 )
 {
-    if(!pathId) pathId = "/";
+    if(!parentId) parentId = "";
 
-    return await api.post(`/api/storage/uploadMetaData?id=${encodeURIComponent(pathId)}`,
+    return await api.post("/api/storage/uploadMetaData",
         {
+            parentId: parentId,
             filename: encryptedFilenameBase64,
             dataSize: size,
             modDate: modDate
@@ -61,7 +73,7 @@ export async function uploadChunk(
     fileId: string
 )
 {
-    return await fetch(`${baseURL}/api/storage/uploadChunk?id=${fileId}`, {
+    return await fetch(`${baseURL}/api/storage/uploadChunk?id=${encodeURIComponent(fileId)}`, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -79,13 +91,15 @@ export async function uploadChunk(
     });
 }
 
-export async function createFolder(parentId:string | null, encryptedFolderNameBase64:string) {
+export async function createFolder(parentId:string | null, encryptedFolderNameBase64?:string, encryptedFolderStructure?:string[]) {
     if(!parentId) parentId = "";
+    if(!encryptedFolderStructure) encryptedFolderStructure = [];
 
     return await api.post("/api/storage/createFolder",
         {
             parentId: parentId,
-            folderName: encryptedFolderNameBase64
+            folderName: encryptedFolderNameBase64,
+            folderStructure: encryptedFolderStructure
         }
     ).then((res)=>{
         return res.data;

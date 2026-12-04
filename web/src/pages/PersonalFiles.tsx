@@ -24,11 +24,25 @@ function PersonalFiles({onLogOut, encryptionKey}:Props){
             console.log("folder");
         }
 
-        const urlPathId = location.pathname.replace("/storage/", "");
-        for (const f of upload){
+        const urlPathId = location.pathname.replace("/storage", "").replace("/", "");
+        for (let f of upload){
             console.log("Upload: " + f.name + "file size: " + Math.floor(f.size / 1024) + "KB");
 
             const encoder = new TextEncoder();
+
+            // Handle folder upload
+            if (f.webkitRelativePath !== ""){
+                const folderStructure:string[] = f.webkitRelativePath.split('/').slice(0, -1);
+                let encryptedFolderStructure:string[] = [];
+
+                for (const f of folderStructure){
+                    const encryptedFolderName = await e2ee.encrypt(encoder.encode(f));
+                    encryptedFolderStructure.push(btoa(String.fromCodePoint(...encryptedFolderName)));
+                }
+                const folderResult = await createFolder(urlPathId, undefined, encryptedFolderStructure);
+
+            }
+
             const encryptedFileName = await e2ee.encrypt(encoder.encode(f.name));
             const encryptedFileNameBase64 = btoa(String.fromCodePoint(...encryptedFileName));
             console.log("Base64FileName: " + encryptedFileNameBase64);
