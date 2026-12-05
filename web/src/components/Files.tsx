@@ -8,6 +8,7 @@ import ContextMenu from "./ContextMenu.tsx";
 import CreateFolder from "./CreateFolder.tsx";
 import E2ee from "../core/crypto/e2ee.ts";
 import FilesSidebar from "./FilesSidebar.tsx";
+import Checkbox from "./ui/Checkbox.tsx";
 
 interface Props {
     encryptionKey:Uint8Array;
@@ -197,9 +198,9 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
     }, []);
 
     return (
-        <div className="files-container h-full flex flex-row  m-5 border border-app-border rounded-lg bg-app-card">
+        <div className="files-container h-full flex flex-row m-5 border border-app-border rounded-lg bg-app-card">
             <FilesSidebar />
-            <div className="w-full flex-1 min-h-0 float-right p-5 flex flex-col overflow-auto">
+            <div className="w-full flex-1 min-h-0 float-right pr-5 pl-5 pb-5 flex flex-col overflow-auto">
             {
                 contextMenu.visible && <ContextMenu
                     ref={contextMenuRef}
@@ -213,7 +214,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
                     onCancel={()=> setIsNewFolder(false)}
                     onCreate={(folderName) => handleCreateFolder(path[path.length -1]?.id === "storage-root" ? "" : path[path.length -1]?.id, folderName)} />
             }
-            <div className="storage-path-container flex w-full h-15 sticky top-0 bg-app-card">
+            <div className="storage-path-container flex w-full h-20 sticky top-0 bg-app-card pt-5">
                 <button onClick={e => handleNewClick(e)} className="new-button flex ml-5 items-center justify-center cursor-pointer text-on-accent rounded-lg m-2 w-20 h-11 bg-accent hover:bg-accent-hover">
                      <AddIcon className="fill-on-accent"/> New
                 </button>
@@ -243,20 +244,24 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
                     <table className="files-table table-auto border-collapse border-spacing-x-8">
                         <colgroup>
                             <col className="w-auto"/>
+                            <col className="w-auto"/>
                             <col className="w-full"/>
                             <col className="w-auto"/>
                             <col className="w-auto"/>
                         </colgroup>
                         <thead>
                         <tr>
-                            <th className="text-left sticky top-15 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4"></th>
-                            <th className="text-left sticky top-15 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4">
+                            <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4 px-4">
+                                <Checkbox />
+                            </th>
+                            <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4"></th>
+                            <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4">
                                 <div className="hover:bg-app-hover rounded-lg cursor-pointer py-1 px-4">Name</div>
                             </th>
-                            <th className="text-left sticky top-15 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4">
+                            <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4">
                                 <div className="hover:bg-app-hover rounded-lg cursor-pointer py-1 px-4">Size</div>
                             </th>
-                            <th className="text-left sticky top-15 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4">
+                            <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4">
                                 <div className="hover:bg-app-hover rounded-lg cursor-pointer py-1 px-4">Date</div>
                             </th>
                         </tr>
@@ -265,6 +270,9 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
                         {
                             items.map((item) => (
                                 <tr onContextMenu={(e)=> handleContextMenu(e, "entry")} onClick={(e) => handleItemClick(e, item.id, item.type)} key={`${item.type}-${item.id}`} id={item.id} className="hover:bg-app-hover cursor-pointer">
+                                    <td className="py-1 border-b border-app-border px-4">
+                                        <Checkbox />
+                                    </td>
                                     <td className="py-4 border-b border-app-border pl-4">
                                         {
                                             item.type === "file" ? <FileIcon className="w-7 h-7 fill-file-icon"/> : <FolderIcon className="w-7 h-7 fill-folder-icon"/>
