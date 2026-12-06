@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from "react";
+import React, {type ChangeEvent, useEffect, useRef, useState} from "react";
 import {useNavigate, useLocation} from "react-router-dom";
 import {listFiles} from "../api/storage.ts";
 import AddIcon from "../assets/icons/add.svg?react";
@@ -55,6 +55,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
     const [items, setItems] = useState<DecryptedFileItem[]>([]);
     const [msg, setMsg] = useState<string>("");
     const [isNewFolder, setIsNewFolder] = useState(false);
+    const [checkedItems, setCheckedItems] = useState<string[]>([]);
 
     const contextMenuRef = useRef<HTMLDivElement>(null);
 
@@ -141,6 +142,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
 
       if (type === "folder"){
           // Navigate only if the pathname does not include the path already
+          setCheckedItems([]);
           if (location.pathname != location.pathname + id){
               console.log("ID: " + id);
               navigate(`/storage/${id}`);
@@ -197,6 +199,14 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
         }
     }, []);
 
+    const handleCheckedAllItems = (e: React.ChangeEvent<HTMLInputElement>)=>{
+        e.target.checked ? setCheckedItems(items.map(item=> item.id)) : setCheckedItems([]);
+    };
+
+    const handleCheckItem = (id:string)=>{
+        setCheckedItems((prev)=> prev.includes(id) ? prev.filter((item => item !== id)) : [...prev, id]);
+    };
+
     return (
         <div className="files-container h-full flex flex-row m-5 border border-app-border rounded-lg bg-app-card">
             <FilesSidebar />
@@ -252,7 +262,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
                         <thead>
                         <tr>
                             <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4 px-4">
-                                <Checkbox />
+                                <Checkbox checked={items.length === checkedItems.length} onChange={(e)=> handleCheckedAllItems(e)}/>
                             </th>
                             <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4"></th>
                             <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4">
@@ -271,7 +281,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
                             items.map((item) => (
                                 <tr onContextMenu={(e)=> handleContextMenu(e, "entry")} onClick={(e) => handleItemClick(e, item.id, item.type)} key={`${item.type}-${item.id}`} id={item.id} className="hover:bg-app-hover cursor-pointer">
                                     <td className="py-1 border-b border-app-border px-4">
-                                        <Checkbox />
+                                        <Checkbox checked={checkedItems.includes(item.id)} onChange={() => handleCheckItem(item.id)}/>
                                     </td>
                                     <td className="py-4 border-b border-app-border pl-4">
                                         {
