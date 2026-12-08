@@ -210,7 +210,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
     return (
         <div className="files-container h-full flex flex-row m-5 border border-app-border rounded-lg bg-app-card">
             <FilesSidebar />
-            <div className="w-full flex-1 min-h-0 float-right pr-5 pl-5 pb-5 flex flex-col overflow-auto">
+            <div className="w-full flex-1 min-h-0 pr-5 pl-5 pb-5 flex flex-col overflow-auto">
             {
                 contextMenu.visible && <ContextMenu
                     ref={contextMenuRef}
@@ -224,8 +224,8 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
                     onCancel={()=> setIsNewFolder(false)}
                     onCreate={(folderName) => handleCreateFolder(path[path.length -1]?.id === "storage-root" ? "" : path[path.length -1]?.id, folderName)} />
             }
-            <div className="storage-path-container flex w-full h-20 sticky top-0 bg-app-card pt-5">
-                <button onClick={e => handleNewClick(e)} className="new-button flex ml-5 items-center justify-center cursor-pointer text-on-accent rounded-lg m-2 w-20 h-11 bg-accent hover:bg-accent-hover">
+            <div className="storage-path-container flex w-full sticky top-0 h-20 shrink-0 bg-app-card items-center">
+                <button onClick={e => handleNewClick(e)} className="new-button flex ml-5 items-center justify-center cursor-pointer text-on-accent rounded-lg w-20 h-11 bg-accent hover:bg-accent-hover">
                      <AddIcon className="fill-on-accent"/> New
                 </button>
                 <div className="storage-path flex ml-5 text-2xl text-app-text items-center">

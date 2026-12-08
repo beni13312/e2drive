@@ -4,6 +4,7 @@ import db from "../database/connection.js";
 import * as argon2 from "argon2";
 import Filesystem from "../storage/filesystem.js";
 import Config from "../config/config.js";
+import {Row, RowList} from "postgres";
 
 const router = Router();
 
@@ -278,19 +279,46 @@ router.post("/createFolder", async (req,res)=>{
         const body = req.body;
 
         const parentId:string = body.parentId;
-        const folderNameBytes:Buffer = Buffer.from(body.folderName, "base64");
-        console.log("parentId", parentId);
+        const folderNameBytes:Buffer = Buffer.from(body.folderName, "base64") || null;
+        const folderStructure:string[] = body.encryptedFolderStructure || [];
+
+        console.log("parentId: ", parentId);
+        console.log("folder structure: ", folderStructure);
 
         console.log("tokenHash: " + tokenHash);
-        const result = await db()`INSERT INTO folders (owner_id, parent_id, encrypted_name)
-                        VALUES (
-                        (SELECT users.id FROM users
-                        JOIN sessions ON sessions.user_id = users.id WHERE sessions.token=${tokenHash}),
-                                NULLIF(${parentId}, '')::UUID,
-                                ${folderNameBytes}
-                               ) RETURNING id`;
 
-        if (result.length === 0){
+        let result:RowList<Row[]> | undefined;
+        if(folderNameBytes.length > 0){
+            result = await db()<Row[]>`INSERT INTO folders (owner_id, parent_id, encrypted_name)
+                            VALUES (
+                            (SELECT users.id FROM users
+                            JOIN sessions ON sessions.user_id = users.id WHERE sessions.token=${tokenHash}),
+                                    NULLIF(${parentId}, '')::UUID,
+                                    ${folderNameBytes}
+                                   ) RETURNING id`;
+        }else if (folderStructure.length > 0){
+            const insertedIds:string[] = [];
+
+            await db().begin(async (tx)=>{
+                const userId = await tx`SELECT users.id FROM users
+                JOIN sessions ON sessions.user_id = users.id WHERE sessions.token=${tokenHash}`;
+
+                if(!userId) throw new Error("Failed to insert data to database");
+
+
+                for (let i = 0; i < folderStructure.length; i++){
+                           const row = await tx`
+                                INSERT INTO folders (owner_id, parent_id, encrypted_name)
+                                VALUES (${userId[0].id},
+                                        NULLIF(${i === 0 ? parentId : folderStructure[i-1]}, '')::UUID,
+                                        ${folderStructure[i]}
+                                       ) RETURNING id`;
+                           insertedIds.push(row[0].id);
+                }
+            });
+        }
+
+        if (result?.length === 0){
             return res.status(500).json({error: "Failed to insert data to database"});
         }
 
