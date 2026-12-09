@@ -7,7 +7,6 @@ import FolderIcon from "../assets/icons/folder.svg?react";
 import ContextMenu from "./ContextMenu.tsx";
 import CreateFolder from "./CreateFolder.tsx";
 import E2ee from "../core/crypto/e2ee.ts";
-import FilesSidebar from "./FilesSidebar.tsx";
 import Checkbox from "./ui/Checkbox.tsx";
 
 interface Props {
@@ -209,7 +208,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
 
     return (
         <div className="files-container h-full flex flex-row m-5 border border-app-border rounded-lg bg-app-card">
-            <FilesSidebar />
+
             <div className="w-full flex-1 min-h-0 pr-5 pl-5 pb-5 flex flex-col overflow-auto">
             {
                 contextMenu.visible && <ContextMenu

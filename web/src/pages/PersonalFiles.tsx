@@ -4,6 +4,7 @@ import {uploadMetaData, uploadChunk, createFolder} from "../api/storage.ts";
 import Loading from "../components/Loading.tsx";
 import E2ee from "../core/crypto/e2ee.ts";
 import Header from "../components/Header.tsx";
+import FilesSidebar from "../components/FilesSidebar.tsx";
 
 interface Props{
     onLogOut: () => void,
@@ -115,6 +116,7 @@ function PersonalFiles({onLogOut, encryptionKey}:Props){
             <div className={`dashboard ${isLoaded ? "flex" : "hidden"} h-dvh flex-col overflow-hidden`}>
                     <Header onLogOut={onLogOut} />
                     <main className="main w-full min-h-0 flex-1 mb-10">
+                        <FilesSidebar />
                            <Files
                                encryptionKey={encryptionKey}
                                onReady={()=> setIsLoaded(true)}
