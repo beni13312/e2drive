@@ -33,6 +33,16 @@ export async function listFiles(path:string | null) {
     });
 }
 
+export async function listTrash() {
+    return await api.get("/api/storage/trash", {}
+    ).then((res)=>{
+        return res.data;
+    }).catch((error) => {
+        console.log(error.response);
+        return error.response.data;
+    });
+}
+
 /*
 FileList object
 File

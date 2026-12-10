@@ -1,13 +1,11 @@
-import React, {type ChangeEvent, useEffect, useRef, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {useNavigate, useLocation} from "react-router-dom";
 import {listFiles} from "../api/storage.ts";
 import AddIcon from "../assets/icons/add.svg?react";
-import FileIcon from "../assets/icons/draft.svg?react";
-import FolderIcon from "../assets/icons/folder.svg?react";
 import ContextMenu from "./ContextMenu.tsx";
 import CreateFolder from "./CreateFolder.tsx";
 import E2ee from "../core/crypto/e2ee.ts";
-import Checkbox from "./ui/Checkbox.tsx";
+import FilesTable from "./ui/FilesTable.tsx";
 
 interface Props {
     encryptionKey:Uint8Array;
@@ -18,16 +16,16 @@ interface Props {
 }
 
 interface FilePath{
-    id: string,
-    encryptedName:string
+    id: string;
+    encryptedName:string;
 }
 
 interface FileItem{
-    id: string,
-    type: string,
-    encryptedName: string,
-    size: string,
-    modDate: string
+    id: string;
+    type: string;
+    encryptedName: string;
+    size: string;
+    modDate: string;
 }
 
 interface DecryptedFilePath extends Omit<FilePath, "encryptedName">{
@@ -208,7 +206,6 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
 
     return (
         <div className="files-container h-full flex flex-row m-5 border border-app-border rounded-lg bg-app-card">
-
             <div className="w-full flex-1 min-h-0 pr-5 pl-5 pb-5 flex flex-col overflow-auto">
             {
                 contextMenu.visible && <ContextMenu
@@ -250,53 +247,14 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
 
                 <div onContextMenu={(e) => handleContextMenu(e, "general")} className="files-table-container flex-1">
 
-                    <table className="files-table table-auto border-collapse border-spacing-x-8">
-                        <colgroup>
-                            <col className="w-auto"/>
-                            <col className="w-auto"/>
-                            <col className="w-full"/>
-                            <col className="w-auto"/>
-                            <col className="w-auto"/>
-                        </colgroup>
-                        <thead>
-                        <tr>
-                            <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4 px-4">
-                                <Checkbox checked={items.length === checkedItems.length} onChange={(e)=> handleCheckedAllItems(e)}/>
-                            </th>
-                            <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4"></th>
-                            <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4">
-                                <div className="hover:bg-app-hover rounded-lg cursor-pointer py-1 px-4">Name</div>
-                            </th>
-                            <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4">
-                                <div className="hover:bg-app-hover rounded-lg cursor-pointer py-1 px-4">Size</div>
-                            </th>
-                            <th className="text-left sticky top-20 shadow-[inset_0_-1px_0_0_var(--color-app-border)] bg-app-card py-4">
-                                <div className="hover:bg-app-hover rounded-lg cursor-pointer py-1 px-4">Date</div>
-                            </th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {
-                            items.map((item) => (
-                                <tr onContextMenu={(e)=> handleContextMenu(e, "entry")} onClick={(e) => handleItemClick(e, item.id, item.type)} key={`${item.type}-${item.id}`} id={item.id} className="hover:bg-app-hover cursor-pointer">
-                                    <td className="py-1 border-b border-app-border px-4">
-                                        <Checkbox checked={checkedItems.includes(item.id)} onChange={() => handleCheckItem(item.id)}/>
-                                    </td>
-                                    <td className="py-4 border-b border-app-border pl-4">
-                                        {
-                                            item.type === "file" ? <FileIcon className="w-7 h-7 fill-file-icon"/> : <FolderIcon className="w-7 h-7 fill-folder-icon"/>
-                                        }
-                                    </td>
-                                    <td className="py-1 border-b border-app-border px-4">{item.name}</td>
-                                    <td className="py-1 border-b border-app-border px-4 whitespace-nowrap">{item.size} B</td>
-                                    <td className="py-1 border-b border-app-border px-4">{String(item.modDate).slice(0, 10).replaceAll('-', '.')}</td>
-                                </tr>
-                            ))
-                        }
-
-
-                        </tbody>
-                    </table>
+                    <FilesTable
+                        items={items}
+                        checkedItems={checkedItems}
+                        handleCheckedAllItems={handleCheckedAllItems}
+                        handleCheckItem={handleCheckItem}
+                        handleContextMenu={handleContextMenu}
+                        handleItemClick={handleItemClick}
+                    />
                 </div>
                 )
             }

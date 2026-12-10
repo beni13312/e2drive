@@ -18,7 +18,7 @@ function Checkbox({ checked, onChange }: Props) {
                 onChange={onChange}
                 className="col-start-1 row-start-1 checkbox peer w-5 h-5 shrink-0 appearance-none border-2 cursor-pointer border-app-border checked:bg-accent checked:border-accent rounded"
             />
-            <CheckIcon className="col-start-1 row-start-1 w-4 h-4 text-app-text pointer-events-none opacity-0 peer-checked:opacity-100" />
+            <CheckIcon className="col-start-1 row-start-1 w-4 h-4 fill-on-accent pointer-events-none opacity-0 peer-checked:opacity-100" />
         </label>
     );
 }

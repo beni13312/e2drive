@@ -21,6 +21,7 @@ create table folders(
   parent_id uuid,
   encrypted_name bytea not null,
   size bigint not null default 0,
+  in_trash bool default false,
   modified_at timestamptz default current_timestamp,
   unique (owner_id, id),
   foreign key (owner_id, parent_id)
@@ -33,6 +34,7 @@ create table files(
   parent_id uuid,
   encrypted_name bytea not null,
   size bigint not null,
+  in_trash bool default false,
   modified_at timestamptz default current_timestamp,
   unique (owner_id, id),
   foreign key (owner_id, parent_id)

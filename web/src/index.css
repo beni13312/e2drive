@@ -8,7 +8,7 @@
         --theme-color-app-text: #0f172a;
         --theme-color-app-border: #e2e8f0;
         --theme-color-app-border-focus: #cbd5e1;
-        --theme-color-app-hover: #e5e7eb;
+        --theme-color-app-hover: rgb(15 23 42 / 0.055);;
         --theme-color-app-unfocused: #64748b;
 
         --theme-color-accent: oklch(60.9% 0.126 221.723);

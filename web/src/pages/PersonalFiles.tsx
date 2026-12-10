@@ -5,6 +5,8 @@ import Loading from "../components/Loading.tsx";
 import E2ee from "../core/crypto/e2ee.ts";
 import Header from "../components/Header.tsx";
 import FilesSidebar from "../components/FilesSidebar.tsx";
+import FilesTrash from "../components/FilesTrash.tsx";
+import {useLocation} from "react-router-dom";
 
 interface Props{
     onLogOut: () => void,
@@ -12,9 +14,14 @@ interface Props{
 }
 
 function PersonalFiles({onLogOut, encryptionKey}:Props){
+    const location = useLocation();
+
+    const isStoragePlace = location.pathname.startsWith("/storage");
+    const isTrashPlace = location.pathname.startsWith("/trash");
 
     const [isLoaded, setIsLoaded] = useState(false);
     const [refreshTrigger, setRefreshTrigger] = useState(false);
+
 
 
     const handleUpload = async (upload: FileList | null)=>{
@@ -117,6 +124,7 @@ function PersonalFiles({onLogOut, encryptionKey}:Props){
                     <Header onLogOut={onLogOut} />
                     <main className="main w-full min-h-0 flex-1 mb-10">
                         <FilesSidebar />
+                        { isStoragePlace && (
                            <Files
                                encryptionKey={encryptionKey}
                                onReady={()=> setIsLoaded(true)}
@@ -124,6 +132,11 @@ function PersonalFiles({onLogOut, encryptionKey}:Props){
                                refreshTrigger={refreshTrigger}
                                handleCreateFolder={handleCreateFolder}
                            />
+                        )}
+                        {
+                            isTrashPlace &&  <FilesTrash encryptionKey={encryptionKey} onReady={()=> setIsLoaded(true)} />
+                        }
+
                     </main>
 
             </div>

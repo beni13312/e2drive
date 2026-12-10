@@ -187,6 +187,89 @@ router.get("/list", async (req, res) => {
     }
 });
 
+router.get("/trash", async (req, res) => {
+    try{
+        const sessionCookie = req.cookies["session"];
+
+        const tokenHash = crypto.hash("sha256", sessionCookie);
+
+        interface DbResponse{
+            path: {
+                id: string,
+                encrypted_name: Buffer
+            }[],
+            items: {
+                id: string,
+                type: string,
+                encrypted_name: string,
+                size: string,
+                modified_at: string
+
+            }[]
+        }
+
+        const result = await db()<DbResponse[]>`
+                            WITH RECURSIVE "current_user" AS (
+                              SELECT users.id from users 
+                              JOIN sessions ON sessions.user_id = users.id WHERE sessions.token = ${tokenHash}
+                            ),
+                    
+                            -- get files and folders
+                            folderItems AS (
+                                SELECT id, 'file' AS type, encode(encrypted_name, 'base64') AS encrypted_name, size, modified_at 
+                                FROM files WHERE in_trash = TRUE
+                                AND owner_id=(SELECT id FROM "current_user")
+                                  UNION ALL
+                                SELECT id, 'folder' AS type, encode(encrypted_name, 'base64') AS encrypted_name, size, modified_at 
+                                FROM folders WHERE in_trash = TRUE
+                                AND owner_id=(SELECT id FROM "current_user")
+                                )
+                            
+                            SELECT  
+                            COALESCE(
+                                (SELECT json_agg(folderItems) FROM folderItems), '[]'::json
+                            ) AS items;
+                            `;
+
+
+
+        let response:{items:object[], info:string} = {
+            items: [],
+            info: ""
+
+        };
+
+        const dbResult = result[0];
+
+
+        if(dbResult.items.length === 0){
+            response.info = "Empty directory";
+            return res.status(200).json(response);
+        }
+
+        for (const row of dbResult.items){
+            response.items.push({
+                id: row.id,
+                type: row.type,
+                encryptedName: row.encrypted_name,
+                size: row.size,
+                modDate: row.modified_at
+            });
+        }
+        console.log(response);
+        if(response) {
+            return res.status(200).json(response);
+        }else {
+            return res.status(404).json({error: "Path not found"});
+        }
+
+    }catch (error){
+        console.log(error);
+        return res.status(500).json({error: "Failed to get path"});
+    }
+});
+
+
 router.post("/uploadMetadata", async (req, res) => {
     try{
         const sessionCookie = req.cookies["session"];
