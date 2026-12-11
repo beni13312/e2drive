@@ -16,11 +16,24 @@ interface Props {
     posX: number,
     posY: number,
     type: "general" | "entry" | string,
+    handleDownload: () => void,
+    handleMoveToTrash: ()=> void,
     clickedElementId: string
-    handleDownload: (id:string) => void
 }
 
-function ContextMenu({ref, eventState, handleUpload, onNewFolder, posX, posY, type, handleDownload}:Props){
+function ContextMenu({
+         ref,
+         eventState,
+         handleUpload,
+         onNewFolder,
+         posX,
+         posY,
+         type,
+         handleDownload,
+         handleMoveToTrash,
+         clickedElementId
+
+                     }:Props){
 
     const uploadFileRef = useRef<HTMLInputElement>(null);
     const uploadFolderRef = useRef<HTMLInputElement>(null);
@@ -89,7 +102,7 @@ function ContextMenu({ref, eventState, handleUpload, onNewFolder, posX, posY, ty
                       <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><ViewIcon className="fill-app-text"/> View</li>
                       <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><EditIcon className="fill-app-text"/> Rename</li>
                       <li onCLick={()=>handleDownload()} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DownloadIcon className="fill-app-text"/> Download</li>
-                      <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DeleteIcon className="fill-app-text"/> Delete</li>
+                      <li onClick={()=>handleMoveToTrash()} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DeleteIcon className="fill-app-text"/> Move to trash</li>
                   </ul>
               </>
           )}

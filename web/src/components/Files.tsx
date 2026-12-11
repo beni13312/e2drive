@@ -36,11 +36,19 @@ interface DecryptedFileItem extends Omit<FileItem, "encryptedName">{
     name: string,
 }
 
+interface ContextMenu{
+    visible: boolean,
+    x: number,
+    y: number,
+    type: string,
+    id?: string,
+}
+
 function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCreateFolder}:Props) {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const [contextMenu, setContextMenu] = useState({
+    const [contextMenu, setContextMenu] = useState<ContextMenu>({
         visible: false,
         x: 0,
         y: 0,
@@ -147,7 +155,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
       }
     };
 
-    const handleContextMenu = (e:React.MouseEvent, type:string)=>{
+    const handleContextMenu = (e:React.MouseEvent, type:string, id?:string)=>{
         e.preventDefault();
         e.stopPropagation()
 
@@ -156,6 +164,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
             x: e.clientX,
             y: e.clientY,
             type: type,
+            id: id
         });
     };
 
@@ -204,6 +213,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
         setCheckedItems((prev)=> prev.includes(id) ? prev.filter((item => item !== id)) : [...prev, id]);
     };
 
+
     return (
         <div className="files-container h-full flex flex-row m-5 border border-app-border rounded-lg bg-app-card">
             <div className="w-full flex-1 min-h-0 pr-5 pl-5 pb-5 flex flex-col overflow-auto">
@@ -213,7 +223,10 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
                     eventState={()=> handleContextMenuClose()}
                     handleUpload={handleUpload}
                     onNewFolder={() => setIsNewFolder(true)}
-                    posX={contextMenu.x} posY={contextMenu.y} type={contextMenu.type}/>
+                    posX={contextMenu.x} posY={contextMenu.y} type={contextMenu.type}
+                    handleDownload={}
+                    handleMoveToTrash={}
+                    clickedElementId={contextMenu.id}/>
             }
             {
                 isNewFolder && <CreateFolder
@@ -241,8 +254,10 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
                 </div>
             </div>
             {
-                (msg.length !== 0) ? (<div className="errorMsg text-2xl ml-5 mt-5 flex-1"
-                                           onContextMenu={(e) => handleContextMenu(e, "general")}>{msg}</div>)
+                (msg.length !== 0) ? (<div className="msg text-2xl ml-5 mt-5 flex flex-1 items-center justify-center"
+                onContextMenu={(e) => handleContextMenu(e, "general")}>
+                    <h1>{msg}</h1>
+                </div>)
                     : (
 
                 <div onContextMenu={(e) => handleContextMenu(e, "general")} className="files-table-container flex-1">

@@ -3,7 +3,15 @@
 -- db: app
 -- db user: dev
 
-insert into users (email, auth_key_hash, name) VALUES ('test@test.com', '$argon2id$v=19$m=65536,t=3,p=4$rFHp39BlhIR4q8PpO633PA$JeU5OtSRVfiIfDajiIMuIHWIF71s3ZtVJWbJJbnys5s', 'Test John');
+insert into users (email, auth_key_hash, name, storage_quota, is_admin)
+VALUES
+    (
+     'test@test.com',
+     '$argon2id$v=19$m=65536,t=3,p=4$rFHp39BlhIR4q8PpO633PA$JeU5OtSRVfiIfDajiIMuIHWIF71s3ZtVJWbJJbnys5s',
+     'Test John',
+     102400,
+     false
+    );
 
 
 -- insert into root folder

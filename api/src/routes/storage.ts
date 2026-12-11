@@ -126,11 +126,11 @@ router.get("/list", async (req, res) => {
                             folderItems AS (
                                 SELECT id, 'file' AS type, encode(encrypted_name, 'base64') AS encrypted_name, size, modified_at 
                                 FROM files WHERE parent_id IS NOT DISTINCT FROM NULLIF(${folderId}, '')::UUID
-                                AND owner_id=(SELECT id FROM "current_user")
+                                AND owner_id=(SELECT id FROM "current_user") AND in_trash=false
                                   UNION ALL
                                 SELECT id, 'folder' AS type, encode(encrypted_name, 'base64') AS encrypted_name, size, modified_at 
                                 FROM folders WHERE parent_id IS NOT DISTINCT FROM NULLIF(${folderId}, '')::UUID
-                                AND owner_id=(SELECT id FROM "current_user")
+                                AND owner_id=(SELECT id FROM "current_user") AND in_trash=false
                                 )
                             
                             SELECT 
@@ -415,6 +415,43 @@ router.post("/createFolder", async (req,res)=>{
 
 
 router.get("/downlaod", async (req, res) => {
+    try{
+        const sessionCookie = req.cookies["session"];
+
+        const tokenHash = crypto.hash("sha256", sessionCookie);
+
+        const fileId = String(req.query.id);
+        console.log("Requested Path: " + fileId);
+
+        if(!fileId){
+            return res.status(400).json({error: "Failed to get requested fileId"});
+        }
+
+        if(!req.body){
+            return res.status(400).json({error: "Failed to read request"});
+        }
+
+        console.log("fileId", fileId);
+
+        const result = await db()`SELECT 1 as exists FROM files 
+                                    JOIN sessions ON sessions.id=owner_id 
+                                    WHERE sessions.token=${tokenHash} AND files.id=${fileId}`;
+
+        if(result[0].exists){
+            // TODO: sending bytes
+        }else{
+            return res.status(404).json({error: "File not found"});
+        }
+
+
+    }catch (error){
+        console.log(error);
+        return res.status(500).json({error: "Failed to download files"});
+    }
+});
+
+
+router.get("/delete", async (req, res) => {
     try{
         const sessionCookie = req.cookies["session"];
 

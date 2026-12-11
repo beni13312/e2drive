@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
-import {listFiles, listTrash} from "../api/storage.ts";
+import {listTrash} from "../api/storage.ts";
 import E2ee from "../core/crypto/e2ee.ts";
 import FilesTable from "./ui/FilesTable.tsx";
 import ContextMenu from "./ContextMenu.tsx";
@@ -116,15 +116,23 @@ function FilesTrash({encryptionKey, onReady}:Props){
 
     return (
         <div className="files-trash h-full flex flex-row m-5 border border-app-border rounded-lg bg-app-card">
+            <div className="w-full flex-1 min-h-0 pr-5 pl-5 pb-5 flex flex-col overflow-auto">
             {
                 contextMenu.visible && <ContextMenu
                     ref={contextMenuRef}
                     eventState={()=> handleContextMenuClose()}
                     posX={contextMenu.x} posY={contextMenu.y} type={contextMenu.type}/>
             }
+                <div className="storage-path-container flex w-full sticky top-0 h-20 shrink-0 bg-app-card items-center">
+                    <div className="storage-path flex ml-5 text-2xl text-app-text items-center">
+                        <h1>Trash</h1>
+                    </div>
+                </div>
             {
-            (msg.length !== 0) ? (<div className="errorMsg text-2xl ml-5 mt-5 flex-1"
-                                       onContextMenu={(e) => handleContextMenu(e, "general")}>{msg}</div>):(
+                (msg.length !== 0) ? (<div className="msg text-2xl ml-5 mt-5 flex flex-1 items-center justify-center"
+                                           onContextMenu={(e) => handleContextMenu(e, "general")}>
+                    <h1>{msg}</h1>
+                </div>):(
             <div onContextMenu={(e) => handleContextMenu(e, "general")} className="files-table-container flex-1">
             <FilesTable
                 items={items}
@@ -135,6 +143,7 @@ function FilesTrash({encryptionKey, onReady}:Props){
             </div>
             )
         }
+            </div>
         </div>
     );
 }
