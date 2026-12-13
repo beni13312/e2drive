@@ -51,7 +51,7 @@ function FilesTable({items, checkedItems, handleCheckedAllItems, handleCheckItem
                 <tbody>
                 {
                     items.map((item) => (
-                        <tr onContextMenu={(e)=> handleContextMenu(e, item.id, "entry")}
+                        <tr onContextMenu={(e)=> handleContextMenu(e, "entry", item.id)}
                             onClick={(e) => handleItemClick && handleItemClick(e, item.id, item.type)} key={`${item.type}-${item.id}`} id={item.id} className="hover:bg-app-hover cursor-pointer">
                             <td className="py-1 border-b border-app-border px-4">
                                 <Checkbox checked={checkedItems.includes(item.id)} onChange={() => handleCheckItem(item.id)}/>

@@ -120,8 +120,20 @@ export async function createFolder(parentId:string | null, encryptedFolderNameBa
 }
 
 export async function downloadFiles(fileId:string) {
-
     return await api.get(`/api/storage/download?id=${encodeURIComponent(fileId)}`
+    ).then((res)=>{
+        return res.data;
+    }).catch((error) => {
+        console.log(error.response);
+        return error.response.data;
+    });
+}
+
+export async function moveToTrash(id:string) {
+    return await api.post("/api/storage/moveToTrash",
+        {
+            id: id
+        }
     ).then((res)=>{
         return res.data;
     }).catch((error) => {

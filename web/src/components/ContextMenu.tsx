@@ -10,29 +10,26 @@ import EditIcon from "../assets/icons/edit.svg?react";
 
 interface Props {
     ref: React.RefObject<HTMLDivElement | null>,
-    eventState: () => void,
+    onEvent: () => void,
     handleUpload: (files:FileList | null) => void,
     onNewFolder: () => void,
     posX: number,
     posY: number,
     type: "general" | "entry" | string,
     handleDownload: () => void,
-    handleMoveToTrash: ()=> void,
-    clickedElementId: string
+    handleMoveToTrash: () => void
 }
 
 function ContextMenu({
          ref,
-         eventState,
+         onEvent,
          handleUpload,
          onNewFolder,
          posX,
          posY,
          type,
          handleDownload,
-         handleMoveToTrash,
-         clickedElementId
-
+         handleMoveToTrash
                      }:Props){
 
     const uploadFileRef = useRef<HTMLInputElement>(null);
@@ -87,8 +84,8 @@ function ContextMenu({
       }>
           {type === "general" ? (
               <>
-                  <UploadFile ref={uploadFileRef} eventState={()=> eventState()} handleUpload={handleUpload}/>
-                  <UploadFolder ref={uploadFolderRef} eventState={()=> eventState()} handleUpload={handleUpload}/>
+                  <UploadFile ref={uploadFileRef} onEvent={()=> onEvent()} handleUpload={handleUpload}/>
+                  <UploadFolder ref={uploadFolderRef} onEvent={()=> onEvent()} handleUpload={handleUpload}/>
                   <ul>
                       <li onClick={onNewFolder} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><NewFolderIcon className="fill-app-text"/> New folder</li>
                       <li onClick={handleFileUpload} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><FileUploadIcon className="fill-app-text"/> File upload</li>
@@ -101,8 +98,8 @@ function ContextMenu({
                   <ul>
                       <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><ViewIcon className="fill-app-text"/> View</li>
                       <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><EditIcon className="fill-app-text"/> Rename</li>
-                      <li onCLick={()=>handleDownload()} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DownloadIcon className="fill-app-text"/> Download</li>
-                      <li onClick={()=>handleMoveToTrash()} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DeleteIcon className="fill-app-text"/> Move to trash</li>
+                      <li onClick={()=>{handleDownload(); onEvent()}} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DownloadIcon className="fill-app-text"/> Download</li>
+                      <li onClick={()=>{handleMoveToTrash(); onEvent()}} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DeleteIcon className="fill-app-text"/> Move to trash</li>
                   </ul>
               </>
           )}

@@ -451,31 +451,44 @@ router.get("/downlaod", async (req, res) => {
 });
 
 
-router.get("/delete", async (req, res) => {
+router.post("/moveToTrash", async (req, res) => {
     try{
         const sessionCookie = req.cookies["session"];
 
         const tokenHash = crypto.hash("sha256", sessionCookie);
 
-        const fileId = String(req.query.id);
-        console.log("Requested Path: " + fileId);
-
-        if(!fileId){
-            return res.status(400).json({error: "Failed to get requested fileId"});
-        }
-
         if(!req.body){
             return res.status(400).json({error: "Failed to read request"});
         }
 
-        console.log("fileId", fileId);
+        const body = req.body;
 
-        const result = await db()`SELECT 1 as exists FROM files 
-                                    JOIN sessions ON sessions.id=owner_id 
-                                    WHERE sessions.token=${tokenHash} AND files.id=${fileId}`;
+        const requestedId = body.id;
+        console.log("Move to trash id: ", req);
 
-        if(result[0].exists){
-            // TODO: sending bytes
+        const result = await db()`
+                                    WITH "current_user" AS (
+                                        SELECT users.id from users
+                                        JOIN sessions ON sessions.user_id = users.id WHERE sessions.token = ${tokenHash}
+                                    ),
+
+                                    "update_files" AS (
+                                        UPDATE files SET in_trash = true 
+                                        WHERE id = ${requestedId} AND owner_id = (SELECT id FROM "current_user")
+                                        RETURNING 1
+                                     ),
+                                    "update_folders" AS (
+                                        UPDATE folders SET in_trash = true 
+                                        WHERE id = ${requestedId} AND owner_id = (SELECT id FROM "current_user")
+                                        RETURNING 1
+                                    )
+                                    SELECT 1 AS "moveToTrash" FROM update_files
+                                    UNION ALL
+                                    SELECT 1 AS "moveToTrash" FROM update_folders;
+                                    `;
+
+        if(result[0].moveToTrash){
+            return res.status(200).json({moveToTrash: true});
         }else{
             return res.status(404).json({error: "File not found"});
         }
@@ -483,7 +496,7 @@ router.get("/delete", async (req, res) => {
 
     }catch (error){
         console.log(error);
-        return res.status(500).json({error: "Failed to download files"});
+        return res.status(500).json({error: "Failed to move file"});
     }
 });
 

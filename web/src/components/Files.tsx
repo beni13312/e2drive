@@ -1,18 +1,16 @@
 import React, {useEffect, useRef, useState} from "react";
 import {useNavigate, useLocation} from "react-router-dom";
-import {listFiles} from "../api/storage.ts";
+import {listFiles, moveToTrash} from "../api/storage.ts";
 import AddIcon from "../assets/icons/add.svg?react";
 import ContextMenu from "./ContextMenu.tsx";
 import CreateFolder from "./CreateFolder.tsx";
 import E2ee from "../core/crypto/e2ee.ts";
 import FilesTable from "./ui/FilesTable.tsx";
+import {uploadMetaData, uploadChunk, createFolder} from "../api/storage.ts";
 
 interface Props {
     encryptionKey:Uint8Array;
     onReady: () => void;
-    handleUpload: (upload: FileList | null) => void;
-    refreshTrigger: boolean;
-    handleCreateFolder: (parentId: string, folderName: string) => void;
 }
 
 interface FilePath{
@@ -44,7 +42,7 @@ interface ContextMenu{
     id?: string,
 }
 
-function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCreateFolder}:Props) {
+function Files({encryptionKey, onReady}:Props) {
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -58,6 +56,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
         {id:"storage-root", name: "Storage"} // the root placeholder
     ]);
     const [items, setItems] = useState<DecryptedFileItem[]>([]);
+    const [refreshTrigger, setRefreshTrigger] = useState(false);
     const [msg, setMsg] = useState<string>("");
     const [isNewFolder, setIsNewFolder] = useState(false);
     const [checkedItems, setCheckedItems] = useState<string[]>([]);
@@ -166,6 +165,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
             type: type,
             id: id
         });
+        console.log("ContextMenu, clicked id: " + id);
     };
 
     const handleContextMenuClose = () =>{
@@ -205,6 +205,7 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
         }
     }, []);
 
+
     const handleCheckedAllItems = (e: React.ChangeEvent<HTMLInputElement>)=>{
         e.target.checked ? setCheckedItems(items.map(item=> item.id)) : setCheckedItems([]);
     };
@@ -214,19 +215,122 @@ function Files({encryptionKey, onReady, handleUpload, refreshTrigger, handleCrea
     };
 
 
+    const handleUpload = async (upload: FileList | null)=>{
+        if (!upload) return;
+
+        const e2ee = await E2ee.new(encryptionKey);
+        if (upload?.[0].webkitRelativePath){
+            console.log("folder");
+        }
+
+        const urlPathId = location.pathname.replace("/storage", "").replace("/", "");
+        for (let f of upload){
+            console.log("Upload: " + f.name + "file size: " + Math.floor(f.size / 1024) + "KB");
+
+            const encoder = new TextEncoder();
+
+            // Handle folder upload
+            if (f.webkitRelativePath !== ""){
+                const folderStructure:string[] = f.webkitRelativePath.split('/').slice(0, -1);
+                let encryptedFolderStructure:string[] = [];
+
+                for (const f of folderStructure){
+                    const encryptedFolderName = await e2ee.encrypt(encoder.encode(f));
+                    encryptedFolderStructure.push(btoa(String.fromCodePoint(...encryptedFolderName)));
+                }
+                const folderResult = await createFolder(urlPathId, undefined, encryptedFolderStructure);
+
+            }
+
+            const encryptedFileName = await e2ee.encrypt(encoder.encode(f.name));
+            const encryptedFileNameBase64 = btoa(String.fromCodePoint(...encryptedFileName));
+            console.log("Base64FileName: " + encryptedFileNameBase64);
+
+            const uploadFileInfo = await uploadMetaData(String(urlPathId), encryptedFileNameBase64, f.size, String(f.lastModified));
+            const fileId = uploadFileInfo.id;
+            if (fileId){
+                console.log("file ID in database: " + uploadFileInfo.id);
+            }else{
+                console.error("Error while uploading file metadata");
+                return;
+            }
+
+            let bufferSize = 64 * 1024 // 64KB
+            let size = f.size;
+            let offset = 0;
+
+            // making stream from chunks
+            const dataStream = new ReadableStream<Uint8Array>({
+                async start(controller){
+                    try{
+                        while (size > 0){
+                            bufferSize = Math.min(size, bufferSize);
+                            console.log("uploading");
+                            const encryptedBuffer = await e2ee.encrypt(new Uint8Array(await f.slice(offset, offset + bufferSize).arrayBuffer()));
+
+                            controller.enqueue(encryptedBuffer);
+
+                            offset += bufferSize;
+                            size -= bufferSize;
+                        }
+                        controller.close();
+                    }catch (error){
+                        controller.error(error);
+                    }
+                }
+            });
+
+            const uploadResult = await uploadChunk(dataStream, fileId);
+            if (uploadResult.uploadChunk){
+                console.log("Upload finished");
+            }
+            setRefreshTrigger(!refreshTrigger);
+        }
+
+    };
+
+    const handleCreateFolder = async (parentId:string, folderName:string)=>{
+        const e2ee = await E2ee.new(encryptionKey);
+        const encoder = new TextEncoder();
+
+        const encryptedFolderName = await e2ee.encrypt(encoder.encode(folderName));
+        const encryptedFolderNameeBase64 = btoa(String.fromCodePoint(...encryptedFolderName));
+        console.log("Base64FileName: " + encryptedFolderNameeBase64);
+        const result = await createFolder(parentId, encryptedFolderNameeBase64);
+        if(result.createFolder){
+            console.log("folder created");
+        }
+        setRefreshTrigger(!refreshTrigger);
+    }
+
+
+    const handleDownload = (id:string | undefined)=>{
+
+    }
+
+    const handleMoveToTrash = async (id:string | undefined)=>{
+        if(!id) return;
+        const result = await moveToTrash(id);
+        if(result.moveToTrash){
+            console.log("Moved to trash");
+        }
+        setRefreshTrigger(!refreshTrigger);
+    }
+
+
     return (
         <div className="files-container h-full flex flex-row m-5 border border-app-border rounded-lg bg-app-card">
             <div className="w-full flex-1 min-h-0 pr-5 pl-5 pb-5 flex flex-col overflow-auto">
             {
                 contextMenu.visible && <ContextMenu
                     ref={contextMenuRef}
-                    eventState={()=> handleContextMenuClose()}
+                    onEvent={()=> handleContextMenuClose()}
                     handleUpload={handleUpload}
                     onNewFolder={() => setIsNewFolder(true)}
                     posX={contextMenu.x} posY={contextMenu.y} type={contextMenu.type}
-                    handleDownload={}
-                    handleMoveToTrash={}
-                    clickedElementId={contextMenu.id}/>
+                    handleDownload={()=> handleDownload(contextMenu.id)}
+                    handleMoveToTrash={()=> handleMoveToTrash(contextMenu.id)}
+                />
             }
             {
                 isNewFolder && <CreateFolder

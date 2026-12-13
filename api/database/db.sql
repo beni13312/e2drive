@@ -1,45 +1,45 @@
-create table users(
-  id uuid primary key default gen_random_uuid(),
-  email text not null unique,
-  auth_key_hash text not null,
-  name text not null,
-  storage_quota bigint not null,
-  is_admin bool not null default false,
-  created_at timestamptz default current_timestamp
+CREATE TABLE users(
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      email TEXT NOT NULL UNIQUE,
+      auth_key_hash TEXT NOT NULL,
+      name TEXT NOT NULL,
+      storage_quota BIGINT NOT NULL,
+      is_admin BOOL NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
-create table sessions (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references users(id),
-  token text not null unique,
-  expires_at timestamptz not null
+CREATE TABLE sessions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id),
+    token TEXT NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL
 );
 
-create table folders(
-  id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references users(id) on delete cascade,
-  parent_id uuid,
-  encrypted_name bytea not null,
-  size bigint not null default 0,
-  in_trash bool default false,
-  modified_at timestamptz default current_timestamp,
-  unique (owner_id, id),
-  foreign key (owner_id, parent_id)
-    references folders(owner_id, id) on delete cascade
+CREATE TABLE folders(
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    parent_id UUID,
+    encrypted_name BYTEA NOT NULL,
+    size BIGINT NOT NULL DEFAULT 0,
+    in_trash BOOL DEFAULT FALSE,
+    modified_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (owner_id, id),
+    FOREIGN KEY (owner_id, parent_id)
+        REFERENCES folders(owner_id, id) ON DELETE CASCADE
 );
 
-create table files(
-  id uuid primary key default gen_random_uuid(),
-  owner_id uuid not null references users(id) on delete cascade,
-  parent_id uuid,
-  encrypted_name bytea not null,
-  size bigint not null,
-  in_trash bool default false,
-  modified_at timestamptz default current_timestamp,
-  unique (owner_id, id),
-  foreign key (owner_id, parent_id)
-      references folders(owner_id, id) on delete cascade
+CREATE TABLE files(
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    parent_id UUID,
+    encrypted_name BYTEA NOT NULL,
+    size BIGINT NOT NULL,
+    in_trash BOOL DEFAULT FALSE,
+    modified_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (owner_id, id),
+    FOREIGN KEY (owner_id, parent_id)
+      REFERENCES folders(owner_id, id) ON DELETE CASCADE
 );
 
-create index folders_parent_idx on folders (owner_id, parent_id);
-create index files_parent_idx on files (owner_id, parent_id);
+CREATE INDEX folders_parent_idx ON folders (owner_id, parent_id);
+CREATE INDEX files_parent_idx ON files (owner_id, parent_id);
