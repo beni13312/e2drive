@@ -180,11 +180,13 @@ function Files({encryptionKey, onReady}:Props) {
 
     const handleNewClick = (e:React.MouseEvent)=>{
         e.stopPropagation();
+
+        const rect = e.currentTarget.getBoundingClientRect();
         !contextMenu.visible ?
             setContextMenu({
             visible: true,
-            x: 299,
-            y: 158,
+            x: rect.left,
+            y: rect.bottom + 8,
             type: "general"
         }):
         handleContextMenuClose()
@@ -338,7 +340,7 @@ function Files({encryptionKey, onReady}:Props) {
                     onCreate={(folderName) => handleCreateFolder(path[path.length -1]?.id === "storage-root" ? "" : path[path.length -1]?.id, folderName)} />
             }
             <div className="storage-path-container flex w-full sticky top-0 h-20 shrink-0 bg-app-card items-center">
-                <button onClick={e => handleNewClick(e)} className="new-button flex ml-5 items-center justify-center cursor-pointer text-on-accent rounded-lg w-20 h-11 bg-accent hover:bg-accent-hover">
+                <button onClick={e => handleNewClick(e)} className="new-button flex ml-5 items-center justify-center outline-none cursor-pointer text-on-accent rounded-lg w-20 h-11 bg-accent hover:bg-accent-hover">
                      <AddIcon className="fill-on-accent"/> New
                 </button>
                 <div className="storage-path flex ml-5 text-2xl text-app-text items-center">

@@ -43,7 +43,7 @@ function AskMasterPassword({setEncryptionKey, onLogOut}:Props){
                         <div className={`error-box w-full h-9 flex items-center ${errorMsg ? "visible" : "invisible"}`}>
                             <div className="error-message text-red-400 font-bold">{errorMsg}</div>
                         </div>
-                        <button className="password-enter flex cursor-pointer hover:bg-accent-hover bg-accent items-center justify-center text-on-accent text-lg font-bold rounded-lg h-10 w-full" type="submit">Unlock</button>
+                        <button className="password-enter flex cursor-pointer hover:bg-accent-hover bg-accent items-center justify-center outline-none text-on-accent text-lg font-bold rounded-lg h-10 w-full" type="submit">Unlock</button>
                     </div>
                 </form>
         </div>

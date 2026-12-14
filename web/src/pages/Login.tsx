@@ -55,7 +55,7 @@ function Login({onLogin, setEncryptionPassword}:Props){
                             <div className={`error-box w-full h-9 flex items-center ${errorMsg ? "visible" : "invisible"}`}>
                                 <div className="error-message text-red-400 font-bold">{errorMsg}</div>
                             </div>
-                                <button className="login-submit cursor-pointer hover:bg-accent-hover bg-accent text-on-accent text-lg font-bold rounded-lg h-10 w-full"
+                                <button className="login-submit cursor-pointer hover:bg-accent-hover bg-accent outline-none text-on-accent text-lg font-bold rounded-lg h-10 w-full"
                                        type="submit">Log in</button>
                         </div>
                     </form>

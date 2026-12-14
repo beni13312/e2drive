@@ -17,11 +17,11 @@ function FilesSidebar(){
 
     return (
         <div className="files-sidebar flex flex-col float-left w-60 p-5 gap-2">
-            <button onClick={()=> handleOnClick("storage")} className={`files-sidebar-storage hover:bg-app-hover p-2 cursor-pointer rounded-lg flex gap-3 
-            ${isStoragePlace && "bg-app-hover"}`}><StorageIcon className="fill-app-text"/> Storage</button>
+            <button onClick={()=> handleOnClick("storage")} className={`files-sidebar-storage hover:bg-app-hover p-2 outline-none cursor-pointer rounded-lg flex gap-3 
+            ${isStoragePlace && "bg-app-hover"}`}><StorageIcon className={`${isStoragePlace ? "fill-accent" : "fill-app-text"}`}/> Storage</button>
 
-            <button onClick={()=> handleOnClick("trash")}  className={`files-sidebar-trash hover:bg-app-hover p-2 cursor-pointer rounded-lg flex gap-3 
-            ${isTrashPlace && "bg-app-hover"}`}><DeleteIcon className="fill-app-text"/> Trash</button>
+            <button onClick={()=> handleOnClick("trash")}  className={`files-sidebar-trash hover:bg-app-hover p-2 outline-none cursor-pointer rounded-lg flex gap-3 
+            ${isTrashPlace && "bg-app-hover"}`}><DeleteIcon className={`${isTrashPlace ? "fill-accent" : "fill-app-text"}`}/> Trash</button>
             <div className="storage-metrics-container p-2 mt-5">
                 <h1>Available Storage:</h1>
                 <div className="storage-metrics flex flex-col">
