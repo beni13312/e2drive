@@ -25,7 +25,9 @@ function FilesSidebar(){
             <div className="storage-metrics-container p-2 mt-5">
                 <h1>Available Storage:</h1>
                 <div className="storage-metrics flex flex-col">
-                    <div className="storage-metrics-graph"></div>
+                    <div className="storage-metrics-graph w-full h-2 bg-app-card rounded-lg overflow-hidden">
+                        <div className="h-full bg-accent rounded-lg" style={{width:"10%"}}></div>
+                    </div>
                     <div className="storage-metrics-stats">n GB/n GB</div>
                 </div>
             </div>

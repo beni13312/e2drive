@@ -2,6 +2,7 @@ import Checkbox from "./Checkbox.tsx";
 import React, {type ChangeEvent} from "react";
 import FileIcon from "../../assets/icons/draft.svg?react";
 import FolderIcon from "../../assets/icons/folder.svg?react";
+import type {ContextMenuType} from "../ContextMenu.tsx";
 
 interface DecryptedFileItem{
     id: string;
@@ -12,15 +13,16 @@ interface DecryptedFileItem{
 }
 
 interface Props{
-    items:DecryptedFileItem[],
-    checkedItems:string[],
-    handleCheckedAllItems: (e: ChangeEvent<HTMLInputElement>)=> void,
-    handleCheckItem: (id:string)=>void,
-    handleContextMenu: (e:React.MouseEvent, id:string, type:string)=> void,
-    handleItemClick?: (e:React.MouseEvent, id:string, type:string)=> void
+    items:DecryptedFileItem[];
+    checkedItems:string[];
+    handleCheckedAllItems: (e: ChangeEvent<HTMLInputElement>)=> void;
+    handleCheckItem: (id:string)=>void;
+    handleContextMenu: (e:React.MouseEvent, type:ContextMenuType, id:string)=> void;
+    type: "general" | "trash";
+    handleItemClick?: (e:React.MouseEvent, id:string, type:string)=> void;
 }
 
-function FilesTable({items, checkedItems, handleCheckedAllItems, handleCheckItem, handleContextMenu, handleItemClick}:Props){
+function FilesTable({items, checkedItems, handleCheckedAllItems, handleCheckItem, handleContextMenu, type, handleItemClick}:Props){
     return (
         <>
             <table className="files-table table-auto border-collapse border-spacing-x-8">
@@ -51,7 +53,7 @@ function FilesTable({items, checkedItems, handleCheckedAllItems, handleCheckItem
                 <tbody>
                 {
                     items.map((item) => (
-                        <tr onContextMenu={(e)=> handleContextMenu(e, "entry", item.id)}
+                        <tr onContextMenu={(e)=> handleContextMenu(e, type === "general" ? (item.type === "file" ? "file" : "folder") : "trashOnItem", item.id)}
                             onClick={(e) => handleItemClick && handleItemClick(e, item.id, item.type)} key={`${item.type}-${item.id}`} id={item.id} className="hover:bg-app-hover cursor-pointer">
                             <td className="py-1 border-b border-app-border px-4">
                                 <Checkbox checked={checkedItems.includes(item.id)} onChange={() => handleCheckItem(item.id)}/>

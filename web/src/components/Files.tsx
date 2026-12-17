@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from "react";
 import {useNavigate, useLocation} from "react-router-dom";
 import {listFiles, moveToTrash} from "../api/storage.ts";
 import AddIcon from "../assets/icons/add.svg?react";
-import ContextMenu from "./ContextMenu.tsx";
+import {ContextMenu, type ContextMenuType} from "./ContextMenu.tsx";
 import CreateFolder from "./CreateFolder.tsx";
 import E2ee from "../core/crypto/e2ee.ts";
 import FilesTable from "./ui/FilesTable.tsx";
@@ -34,11 +34,13 @@ interface DecryptedFileItem extends Omit<FileItem, "encryptedName">{
     name: string,
 }
 
-interface ContextMenu{
+
+
+interface ContextMenu {
     visible: boolean,
     x: number,
     y: number,
-    type: string,
+    type: ContextMenuType,
     id?: string,
 }
 
@@ -50,7 +52,7 @@ function Files({encryptionKey, onReady}:Props) {
         visible: false,
         x: 0,
         y: 0,
-        type: ""
+        type: "general"
     });
     const [path, setPath] = useState<DecryptedFilePath[]>([
         {id:"storage-root", name: "Storage"} // the root placeholder
@@ -154,7 +156,7 @@ function Files({encryptionKey, onReady}:Props) {
       }
     };
 
-    const handleContextMenu = (e:React.MouseEvent, type:string, id?:string)=>{
+    const handleContextMenu = (e:React.MouseEvent, type:ContextMenuType, id?:string)=>{
         e.preventDefault();
         e.stopPropagation()
 
@@ -173,7 +175,7 @@ function Files({encryptionKey, onReady}:Props) {
             visible: false,
             x: 0,
             y: 0,
-            type: ""
+            type: "general"
         });
     }
 
@@ -374,6 +376,7 @@ function Files({encryptionKey, onReady}:Props) {
                         handleCheckedAllItems={handleCheckedAllItems}
                         handleCheckItem={handleCheckItem}
                         handleContextMenu={handleContextMenu}
+                        type={"general"}
                         handleItemClick={handleItemClick}
                     />
                 </div>

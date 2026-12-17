@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from "react";
 import {listTrash} from "../api/storage.ts";
 import E2ee from "../core/crypto/e2ee.ts";
 import FilesTable from "./ui/FilesTable.tsx";
-import ContextMenu from "./ContextMenu.tsx";
+import {ContextMenu, type ContextMenuType} from "./ContextMenu.tsx";
 
 interface Props{
     encryptionKey:Uint8Array;
@@ -21,14 +21,22 @@ interface DecryptedFileItem extends Omit<FileItem, "encryptedName">{
     name: string,
 }
 
+interface ContextMenu {
+    visible: boolean,
+    x: number,
+    y: number,
+    type: ContextMenuType,
+    id?: string,
+}
+
 
 function FilesTrash({encryptionKey, onReady}:Props){
 
-    const [contextMenu, setContextMenu] = useState({
+    const [contextMenu, setContextMenu] = useState<ContextMenu>({
         visible: false,
         x: 0,
         y: 0,
-        type: ""
+        type: "trashGeneral"
     });
     const [items, setItems] = useState<DecryptedFileItem[]>([]);
     const [msg, setMsg] = useState<string>("");
@@ -90,7 +98,7 @@ function FilesTrash({encryptionKey, onReady}:Props){
         setCheckedItems((prev)=> prev.includes(id) ? prev.filter((item => item !== id)) : [...prev, id]);
     };
 
-    const handleContextMenu = (e:React.MouseEvent, type:string)=>{
+    const handleContextMenu = (e:React.MouseEvent, type:ContextMenuType)=>{
         e.preventDefault();
         e.stopPropagation()
 
@@ -107,9 +115,23 @@ function FilesTrash({encryptionKey, onReady}:Props){
             visible: false,
             x: 0,
             y: 0,
-            type: ""
+            type: "trashGeneral"
         });
     }
+
+    // Make context menu close when interaction happening outside
+    useEffect(() => {
+        const outOfContextMenu = (e:MouseEvent)=> {
+            const target = e.target as HTMLButtonElement;
+            if(!target.closest(".new-button") &&  contextMenuRef.current && !contextMenuRef.current.contains(e.target as Node)){
+                handleContextMenuClose();
+            }
+        }
+        document.addEventListener("mousedown", outOfContextMenu);
+        return () => {
+            document.removeEventListener("mousedown", outOfContextMenu);
+        }
+    }, []);
 
 
 
@@ -120,8 +142,9 @@ function FilesTrash({encryptionKey, onReady}:Props){
             {
                 contextMenu.visible && <ContextMenu
                     ref={contextMenuRef}
-                    eventState={()=> handleContextMenuClose()}
-                    posX={contextMenu.x} posY={contextMenu.y} type={contextMenu.type}/>
+                    onEvent={()=> handleContextMenuClose()}
+                    posX={contextMenu.x} posY={contextMenu.y}
+                    type={contextMenu.type}/>
             }
                 <div className="storage-path-container flex w-full sticky top-0 h-20 shrink-0 bg-app-card items-center">
                     <div className="storage-path flex ml-5 text-2xl text-app-text items-center">
@@ -133,12 +156,13 @@ function FilesTrash({encryptionKey, onReady}:Props){
                                            onContextMenu={(e) => handleContextMenu(e, "general")}>
                     <h1>{msg}</h1>
                 </div>):(
-            <div onContextMenu={(e) => handleContextMenu(e, "general")} className="files-table-container flex-1">
+            <div onContextMenu={(e) => handleContextMenu(e, "trashGeneral")} className="files-table-container flex-1">
             <FilesTable
                 items={items}
                 checkedItems={checkedItems}
                 handleCheckedAllItems={handleCheckedAllItems}
                 handleCheckItem={handleCheckItem}
+                type={"trash"}
                 handleContextMenu={handleContextMenu} />
             </div>
             )
