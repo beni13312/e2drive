@@ -464,7 +464,7 @@ router.post("/moveToTrash", async (req, res) => {
         const body = req.body;
 
         const requestedId = body.id;
-        console.log("Move to trash id: ", req);
+        console.log("Move to trash id: ", requestedId);
 
         const result = await db()`
                                     WITH "current_user" AS (
@@ -497,6 +497,70 @@ router.post("/moveToTrash", async (req, res) => {
     }catch (error){
         console.log(error);
         return res.status(500).json({error: "Failed to move file"});
+    }
+});
+
+router.post("/delete", async (req, res) => {
+    try{
+        const sessionCookie = req.cookies["session"];
+
+        const tokenHash = crypto.hash("sha256", sessionCookie);
+
+        if(!req.body){
+            return res.status(400).json({error: "Failed to read request"});
+        }
+
+        const body = req.body;
+
+        const fileId = body.id;
+        console.log("Delete id: ", fileId);
+
+        const result = await db()`
+                                    WITH "current_user" AS (
+                                        SELECT users.id from users
+                                        JOIN sessions ON sessions.user_id = users.id WHERE sessions.token = ${tokenHash}
+                                    ),
+
+                                    "update_files" AS (
+                                        DELETE FROM files WHERE in_trash = true AND 
+                                        id = ${fileId} AND owner_id = (SELECT id FROM "current_user")
+                                        RETURNING 1
+                                     ),
+                                    "update_folders" AS (
+                                        DELETE FROM folders WHERE in_trash = true AND
+                                        id = ${fileId} AND owner_id = (SELECT id FROM "current_user")
+                                        RETURNING 1
+                                    )
+                                    SELECT 1 AS "deleteFile" FROM update_files
+                                    UNION ALL
+                                    SELECT 1 AS "deleteFolder" FROM update_folders;
+                                    `;
+
+        const dbResult = result[0];
+
+        if(dbResult.deleteFile || dbResult.deleteFolder){
+            if(dbResult.deleteFile){
+                try{
+                    const fs = new Filesystem();
+                    const filePath = `${Config.DATA_STORAGE}/${fileId}`;
+                    await fs.remove(filePath);
+
+                    return res.status(200).json({delete: true});
+                }catch (error){
+                    console.log(error);
+                    return res.status(500).json({error: "Failed to delete file"});
+                }
+            }
+            return res.status(200).json({delete: true});
+
+        }else{
+            return res.status(404).json({error: "File not found"});
+        }
+
+
+    }catch (error){
+        console.log(error);
+        return res.status(500).json({error: "Failed to delete file"});
     }
 });
 

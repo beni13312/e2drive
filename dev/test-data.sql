@@ -3,6 +3,7 @@
 -- db: app
 -- db user: dev
 
+-- normal user
 insert into users (email, auth_key_hash, name, storage_quota, is_admin)
 VALUES
     (
@@ -11,6 +12,17 @@ VALUES
      'Test John',
      102400,
      false
+    );
+
+-- admin user
+insert into users (email, auth_key_hash, name, storage_quota, is_admin)
+VALUES
+    (
+        'admin@admin.com',
+        '$argon2id$v=19$m=65536,t=3,p=4$rFHp39BlhIR4q8PpO633PA$JeU5OtSRVfiIfDajiIMuIHWIF71s3ZtVJWbJJbnys5s',
+        'Admin John',
+        102400,
+        true
     );
 
 

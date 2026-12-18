@@ -23,12 +23,11 @@ function FilesSidebar(){
             <button onClick={()=> handleOnClick("trash")}  className={`files-sidebar-trash hover:bg-app-hover p-2 outline-none cursor-pointer rounded-lg flex gap-3 
             ${isTrashPlace && "bg-app-hover"}`}><DeleteIcon className={`${isTrashPlace ? "fill-accent" : "fill-app-text"}`}/> Trash</button>
             <div className="storage-metrics-container p-2 mt-5">
-                <h1>Available Storage:</h1>
-                <div className="storage-metrics flex flex-col">
+                <div className="storage-metrics flex flex-col gap-2">
                     <div className="storage-metrics-graph w-full h-2 bg-app-card rounded-lg overflow-hidden">
                         <div className="h-full bg-accent rounded-lg" style={{width:"10%"}}></div>
                     </div>
-                    <div className="storage-metrics-stats">n GB/n GB</div>
+                    <div className="storage-metrics-stats">n GB/n GB used</div>
                 </div>
             </div>
         </div>

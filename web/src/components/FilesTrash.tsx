@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
-import {listTrash} from "../api/storage.ts";
+import {listTrash, delete_item} from "../api/storage.ts";
 import E2ee from "../core/crypto/e2ee.ts";
 import FilesTable from "./ui/FilesTable.tsx";
 import {ContextMenu, type ContextMenuType} from "./ContextMenu.tsx";
@@ -39,6 +39,7 @@ function FilesTrash({encryptionKey, onReady}:Props){
         type: "trashGeneral"
     });
     const [items, setItems] = useState<DecryptedFileItem[]>([]);
+    const [refreshTrigger, setRefreshTrigger] = useState(false);
     const [msg, setMsg] = useState<string>("");
     const [checkedItems, setCheckedItems] = useState<string[]>([]);
 
@@ -88,7 +89,7 @@ function FilesTrash({encryptionKey, onReady}:Props){
 
 
         if (onReady) onReady();
-    },[]);
+    },[refreshTrigger]);
 
     const handleCheckedAllItems = (e: React.ChangeEvent<HTMLInputElement>)=>{
         e.target.checked ? setCheckedItems(items.map(item=> item.id)) : setCheckedItems([]);
@@ -98,7 +99,7 @@ function FilesTrash({encryptionKey, onReady}:Props){
         setCheckedItems((prev)=> prev.includes(id) ? prev.filter((item => item !== id)) : [...prev, id]);
     };
 
-    const handleContextMenu = (e:React.MouseEvent, type:ContextMenuType)=>{
+    const handleContextMenu = (e:React.MouseEvent, type:ContextMenuType, id?:string)=>{
         e.preventDefault();
         e.stopPropagation()
 
@@ -107,6 +108,7 @@ function FilesTrash({encryptionKey, onReady}:Props){
             x: e.clientX,
             y: e.clientY,
             type: type,
+            id: id
         });
     };
 
@@ -133,6 +135,15 @@ function FilesTrash({encryptionKey, onReady}:Props){
         }
     }, []);
 
+    const handleDelete = async (id:string | undefined)=>{
+        if(!id) return;
+        const result = await delete_item(id);
+        if(result.delete){
+            console.log("Deleted item");
+        }
+        setRefreshTrigger(!refreshTrigger);
+    }
+
 
 
 
@@ -144,7 +155,9 @@ function FilesTrash({encryptionKey, onReady}:Props){
                     ref={contextMenuRef}
                     onEvent={()=> handleContextMenuClose()}
                     posX={contextMenu.x} posY={contextMenu.y}
-                    type={contextMenu.type}/>
+                    type={contextMenu.type}
+                    handleDelete={()=> handleDelete(contextMenu.id)}
+                />
             }
                 <div className="storage-path-container flex w-full sticky top-0 h-20 shrink-0 bg-app-card items-center">
                     <div className="storage-path flex ml-5 text-2xl text-app-text items-center">

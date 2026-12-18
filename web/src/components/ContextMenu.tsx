@@ -20,6 +20,7 @@ interface Props {
     onNewFolder?: () => void,
     handleDownload?: () => void,
     handleMoveToTrash?: () => void
+    handleDelete?: () => void
 }
 
 export function ContextMenu({
@@ -31,7 +32,8 @@ export function ContextMenu({
          handleUpload,
          onNewFolder,
          handleDownload,
-         handleMoveToTrash
+         handleMoveToTrash,
+         handleDelete
                      }:Props) {
 
     const uploadFileRef = useRef<HTMLInputElement>(null);
@@ -184,6 +186,9 @@ export function ContextMenu({
                             className="fill-app-text"/> View
                         </li>
                         <li onClick={() => {
+                            if (handleDelete) {
+                                handleDelete();
+                            }
                             onEvent()
                         }} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><DeleteIcon
                             className="fill-red-400"/> Delete
