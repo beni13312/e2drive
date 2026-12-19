@@ -1,11 +1,11 @@
 import React, {useEffect, useRef, useState} from "react";
 import {useNavigate, useLocation} from "react-router-dom";
-import {listFiles, moveToTrash} from "../api/storage.ts";
+import {downloadFiles, listFiles, moveToTrash} from "../api/storage.ts";
 import AddIcon from "../assets/icons/add.svg?react";
 import {ContextMenu, type ContextMenuType} from "./ContextMenu.tsx";
 import CreateFolder from "./CreateFolder.tsx";
 import E2ee from "../core/crypto/e2ee.ts";
-import FilesTable from "./ui/FilesTable.tsx";
+import FilesTable from "./FilesTable.tsx";
 import {uploadMetaData, uploadChunk, createFolder} from "../api/storage.ts";
 
 interface Props {
@@ -308,8 +308,51 @@ function Files({encryptionKey, onReady}:Props) {
     }
 
 
-    const handleDownload = (id:string | undefined)=>{
+    const handleDownload = async  (id:string | undefined)=>{
+        if(!id) return;
 
+        try {
+            const result = await downloadFiles(id);
+
+            console.log(result);
+
+            const disposition:string = result.headers?.["content-disposition"] || "";
+            let encryptedFilename:string = "";
+
+            if (disposition && disposition.includes("filename=")) {
+                encryptedFilename = disposition
+                    .split("filename=")[1]
+                    .split(';')[0]
+                    .replace(/['"]/g, '');
+            }
+
+            // Decrypt filename
+            let filename: string;
+
+            if(encryptedFilename !== ""){
+                const e2ee = await E2ee.new(encryptionKey);
+                const decoder = new TextDecoder("utf-8");
+
+                const decryptedData = await e2ee.decrypt(Uint8Array.from(atob(encryptedFilename), c => c.charCodeAt(0)));
+                filename = decoder.decode(decryptedData);
+            }else{
+                filename = "downloaded-file";
+            }
+
+            // Create a temporary URL
+            const url = window.URL.createObjectURL(result.data);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+
+            // Clean up memory
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        }catch (error){
+            console.error("Download failed: ", error);
+        }
     }
 
     const handleMoveToTrash = async (id:string | undefined)=>{
@@ -342,7 +385,7 @@ function Files({encryptionKey, onReady}:Props) {
                     onCreate={(folderName) => handleCreateFolder(path[path.length -1]?.id === "storage-root" ? "" : path[path.length -1]?.id, folderName)} />
             }
             <div className="storage-path-container flex w-full sticky top-0 h-20 shrink-0 bg-app-card items-center">
-                <button onClick={e => handleNewClick(e)} className="new-button flex ml-5 items-center justify-center outline-none cursor-pointer text-on-accent rounded-lg w-20 h-11 bg-accent hover:bg-accent-hover">
+                <button onClick={e => handleNewClick(e)} className="new-button flex items-center justify-center outline-none cursor-pointer text-on-accent rounded-lg w-20 h-11 bg-accent hover:bg-accent-hover">
                      <AddIcon className="fill-on-accent"/> New
                 </button>
                 <div className="storage-path flex ml-5 text-2xl text-app-text items-center">

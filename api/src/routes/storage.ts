@@ -414,31 +414,43 @@ router.post("/createFolder", async (req,res)=>{
 
 
 
-router.get("/downlaod", async (req, res) => {
+router.get("/download", async (req, res) => {
     try{
         const sessionCookie = req.cookies["session"];
 
         const tokenHash = crypto.hash("sha256", sessionCookie);
 
         const fileId = String(req.query.id);
-        console.log("Requested Path: " + fileId);
+        console.log("Requested file: " + fileId);
 
         if(!fileId){
             return res.status(400).json({error: "Failed to get requested fileId"});
         }
 
-        if(!req.body){
-            return res.status(400).json({error: "Failed to read request"});
-        }
+        console.log("fileId: " + fileId);
 
-        console.log("fileId", fileId);
-
-        const result = await db()`SELECT 1 as exists FROM files 
-                                    JOIN sessions ON sessions.id=owner_id 
+        const result = await db()`SELECT encode(encrypted_name, 'base64') AS filename FROM files 
+                                    JOIN sessions ON sessions.user_id=owner_id
                                     WHERE sessions.token=${tokenHash} AND files.id=${fileId}`;
 
-        if(result[0].exists){
-            // TODO: sending bytes
+        const encryptedFilename = result[0].filename;
+
+        if(encryptedFilename){
+            const fs = new Filesystem();
+            const filePath = `${Config.DATA_STORAGE}/${fileId}`;
+            const validatedPath = fs.validatePath(filePath);
+            console.log("Download: " + validatedPath);
+
+            if(validatedPath){
+                return res.download(filePath, encryptedFilename, (err)=>{
+                    if (err && !res.headersSent) {
+                        console.log("Failed to send download: " + err);
+                        return res.status(500).send('Failed to send download');
+                    }
+                });
+            }else{
+                return res.status(404).json({error: "File not found"});
+            }
         }else{
             return res.status(404).json({error: "File not found"});
         }

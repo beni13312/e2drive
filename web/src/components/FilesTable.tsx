@@ -1,8 +1,9 @@
-import Checkbox from "./Checkbox.tsx";
+import Checkbox from "./ui/Checkbox.tsx";
 import React, {type ChangeEvent} from "react";
-import FileIcon from "../../assets/icons/draft.svg?react";
-import FolderIcon from "../../assets/icons/folder.svg?react";
-import type {ContextMenuType} from "../ContextMenu.tsx";
+import FileIcon from "../assets/icons/draft.svg?react";
+import FolderIcon from "../assets/icons/folder.svg?react";
+import type {ContextMenuType} from "./ContextMenu.tsx";
+import SelectedItemsMenu from "./SelectedItemsMenu.tsx";
 
 interface DecryptedFileItem{
     id: string;
@@ -25,6 +26,9 @@ interface Props{
 function FilesTable({items, checkedItems, handleCheckedAllItems, handleCheckItem, handleContextMenu, type, handleItemClick}:Props){
     return (
         <>
+            <div className="files-table-selection h-10">
+                {checkedItems.length !== 0 && <SelectedItemsMenu type={type} checkedItems={checkedItems}/>}
+            </div>
             <table className="files-table table-auto border-collapse border-spacing-x-8">
                 <colgroup>
                     <col className="w-auto"/>

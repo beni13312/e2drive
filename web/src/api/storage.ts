@@ -120,7 +120,10 @@ export async function createFolder(parentId:string | null, encryptedFolderNameBa
 }
 
 export async function downloadFiles(fileId:string) {
-    return await api.get(`/api/storage/download?id=${encodeURIComponent(fileId)}`
+    return await api.get(`/api/storage/download?id=${encodeURIComponent(fileId)}`,
+        {
+            responseType: "blob"
+        }
     ).then((res)=>{
         return res.data;
     }).catch((error) => {

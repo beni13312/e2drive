@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from "react";
 import {listTrash, delete_item} from "../api/storage.ts";
 import E2ee from "../core/crypto/e2ee.ts";
-import FilesTable from "./ui/FilesTable.tsx";
+import FilesTable from "./FilesTable.tsx";
 import {ContextMenu, type ContextMenuType} from "./ContextMenu.tsx";
 
 interface Props{
@@ -160,7 +160,7 @@ function FilesTrash({encryptionKey, onReady}:Props){
                 />
             }
                 <div className="storage-path-container flex w-full sticky top-0 h-20 shrink-0 bg-app-card items-center">
-                    <div className="storage-path flex ml-5 text-2xl text-app-text items-center">
+                    <div className="storage-path flex text-2xl text-app-text items-center">
                         <h1>Trash</h1>
                     </div>
                 </div>

@@ -24,7 +24,7 @@ export default class Filesystem {
     await rm(validatedPath);
 
   }
-  private validatePath(requestedPath: string){
+  public validatePath(requestedPath: string){
     const root = path.resolve(Config.DATA_STORAGE);
     const target = path.resolve(requestedPath);
 
