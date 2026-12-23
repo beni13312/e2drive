@@ -21,17 +21,21 @@ function Login({onLogin, setEncryptionPassword}:Props){
         const encoder = new TextEncoder();
         const salt = encoder.encode(email);
         
-        // set E2EE encryption key
+        // Set E2EE encryption key
         const keys = await generateKeys.generate(password, salt);
         setEncryptionPassword(keys.fileKey);
 
         const authKeyBase64 = btoa(String.fromCharCode(...keys.authKey));
-        const result = await login(email, authKeyBase64);
-        if (result.login){
-            onLogin();
-            navigate("/storage");
-        }else{
-            setErrorMsg(result.error);
+        try {
+            const result = await login(email, authKeyBase64);
+            if (result.login){
+                onLogin();
+                navigate("/storage");
+            }else if (result.error){
+                setErrorMsg(result.error);
+            }
+        }catch (error){
+            setErrorMsg("Something went wrong, pleas try again later");
         }
     }
 

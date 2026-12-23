@@ -2,7 +2,12 @@ import StorageIcon from "../assets/icons/storage.svg?react";
 import DeleteIcon from "../assets/icons/delete.svg?react";
 import {useLocation, useNavigate} from "react-router-dom";
 
-function FilesSidebar(){
+interface Props{
+    storageQuota: number
+}
+
+
+function FilesSidebar({storageQuota}:Props){
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -27,7 +32,7 @@ function FilesSidebar(){
                     <div className="storage-metrics-graph w-full h-2 bg-app-card rounded-lg overflow-hidden">
                         <div className="h-full bg-accent rounded-lg" style={{width:"10%"}}></div>
                     </div>
-                    <div className="storage-metrics-stats">n GB/n GB used</div>
+                    <div className="storage-metrics-stats">n GB/{storageQuota} GB used</div>
                 </div>
             </div>
         </div>

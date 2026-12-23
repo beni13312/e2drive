@@ -1,4 +1,3 @@
-import {getProfileName} from "../api/profile.ts";
 import Logo from "../assets/logo/logo.svg?react";
 import SettingsIcon from "../assets/icons/settings.svg?react";
 import InformationIcon from "../assets/icons/info.svg?react"
@@ -10,26 +9,13 @@ import {useNavigate} from "react-router-dom";
 
 interface Props{
     onLogOut: () => void
+    profileName: string
 }
 
-function Header({onLogOut}:Props){
+function Header({onLogOut, profileName}:Props){
     const navigate = useNavigate();
-    const [profileName, setProfileName] = useState("");
     const [isProfileDropDown, setProfileDropDown] = useState(false);
     const profileDropDownRef = useRef<HTMLLIElement>(null);
-
-    const handleProfileName = async ()=>{
-        const result = await getProfileName();
-        if (result.name){
-            setProfileName(result.name);
-        }
-    }
-    useEffect(() => {
-        const profile = async ()=>{
-            await handleProfileName();
-        }
-        profile();
-    }, []);
 
     const handleProfileDropDown = (e:React.MouseEvent) => {
         e.stopPropagation();

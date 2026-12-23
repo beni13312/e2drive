@@ -4,6 +4,7 @@ CREATE TABLE users(
       auth_key_hash TEXT NOT NULL,
       name TEXT NOT NULL,
       storage_quota BIGINT NOT NULL,
+      used_storage BIGINT NOT NULL DEFAULT 0,
       is_admin BOOL NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );

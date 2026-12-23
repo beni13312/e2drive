@@ -1,7 +1,7 @@
 import {api} from "./api.ts";
 
-export async function getProfileName() {
-    return await api.get(`/api/profile/name`, {
+export async function getProfile() {
+    return await api.get(`/api/profile`, {
 
     }).then((res)=>{
         return res.data;
