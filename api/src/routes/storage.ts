@@ -66,7 +66,7 @@ router.get("/getEmail", async (req, res) => {
 
 
 
-router.get("/list", async (req, res) => {
+router.get("/files", async (req, res) => {
     try{
         const sessionCookie = req.cookies["session"];
 
@@ -442,7 +442,8 @@ router.get("/download", async (req, res) => {
             console.log("Download: " + validatedPath);
 
             if(validatedPath){
-                return res.download(filePath, encryptedFilename, (err)=>{
+                res.setHeader("X-Encrypted-Filename", encryptedFilename);
+                return res.download(filePath, (err)=>{
                     if (err && !res.headersSent) {
                         console.log("Failed to send download: " + err);
                         return res.status(500).send('Failed to send download');
@@ -495,6 +496,50 @@ router.patch("/moveToTrash", async (req, res) => {
 
         if(result[0].moveToTrash){
             return res.status(200).json({moveToTrash: true});
+        }else{
+            return res.status(404).json({error: "File not found"});
+        }
+
+
+    }catch (error){
+        console.log(error);
+        return res.status(500).json({error: "Failed to move file"});
+    }
+});
+
+
+router.patch("/restoreFromTrash", async (req, res) => {
+    try{
+        const sessionCookie = req.cookies["session"];
+
+        const tokenHash = crypto.hash("sha256", sessionCookie);
+
+        const fileId = String(req.query.id);
+        console.log("Restore from trash id: " + fileId);
+
+        const result = await db()`
+                                    WITH "current_user" AS (
+                                        SELECT users.id from users
+                                        JOIN sessions ON sessions.user_id = users.id WHERE sessions.token = ${tokenHash}
+                                    ),
+
+                                    "update_files" AS (
+                                        UPDATE files SET in_trash = false 
+                                        WHERE id = ${fileId} AND owner_id = (SELECT id FROM "current_user")
+                                        RETURNING 1
+                                     ),
+                                    "update_folders" AS (
+                                        UPDATE folders SET in_trash = false 
+                                        WHERE id = ${fileId} AND owner_id = (SELECT id FROM "current_user")
+                                        RETURNING 1
+                                    )
+                                    SELECT 1 AS "moveToTrash" FROM update_files
+                                    UNION ALL
+                                    SELECT 1 AS "moveToTrash" FROM update_folders;
+                                    `;
+
+        if(result[0].restoreFromTrash){
+            return res.status(200).json({restoreFromTrash: true});
         }else{
             return res.status(404).json({error: "File not found"});
         }

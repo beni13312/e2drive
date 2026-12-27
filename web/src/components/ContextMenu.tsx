@@ -12,16 +12,17 @@ import RestoreIcon from "../assets/icons/restore_from_trash.svg?react";
 export type ContextMenuType = "general" | "file" | "folder" | "trashGeneral" | "trashOnItem";
 
 interface Props {
-    ref: React.RefObject<HTMLDivElement | null>,
-    onEvent: () => void,
-    posX: number,
-    posY: number,
-    type: ContextMenuType,
-    handleUpload?: (files:FileList | null) => void,
-    onNewFolder?: () => void,
-    handleDownload?: () => void,
-    handleMoveToTrash?: () => void
-    handleDelete?: () => void
+    ref: React.RefObject<HTMLDivElement | null>;
+    onEvent: () => void;
+    posX: number;
+    posY: number;
+    type: ContextMenuType;
+    handleUpload?: (files:FileList | null) => void;
+    onNewFolder?: () => void;
+    handleDownload?: () => void;
+    handleMoveToTrash?: () => void;
+    handleRestoreFromTrash?: () => void;
+    handleDelete?: () => void;
 }
 
 interface ItemProps{
@@ -48,6 +49,7 @@ export function ContextMenu({
          onNewFolder,
          handleDownload,
          handleMoveToTrash,
+         handleRestoreFromTrash,
          handleDelete
                      }:Props) {
 
@@ -235,7 +237,13 @@ export function ContextMenu({
                             </ContextMenuItem>
                         </li>
                         <li>
-                            <ContextMenuItem>
+                            <ContextMenuItem onClick={()=> {
+                                if(handleRestoreFromTrash){
+                                    handleRestoreFromTrash();
+                                }
+                                onEvent();
+                            }
+                            }>
                                 <RestoreIcon
                                     className="fill-app-text"/>
                                 Restore

@@ -312,35 +312,55 @@ function Files({encryptionKey, onReady}:Props) {
         if(!id) return;
 
         try {
+            const e2ee = await E2ee.new(encryptionKey);
+            const decoder = new TextDecoder("utf-8");
+
             const result = await downloadFiles(id);
 
-            console.log(result);
-
-            const disposition:string = result.headers?.["content-disposition"] || "";
-            let encryptedFilename:string = "";
-
-            if (disposition && disposition.includes("filename=")) {
-                encryptedFilename = disposition
-                    .split("filename=")[1]
-                    .split(';')[0]
-                    .replace(/['"]/g, '');
-            }
+            let encryptedFilename:string = result.encryptedFilename || "";
 
             // Decrypt filename
             let filename: string;
 
             if(encryptedFilename !== ""){
-                const e2ee = await E2ee.new(encryptionKey);
-                const decoder = new TextDecoder("utf-8");
-
-                const decryptedData = await e2ee.decrypt(Uint8Array.from(atob(encryptedFilename), c => c.charCodeAt(0)));
-                filename = decoder.decode(decryptedData);
+                const decryptedFilename = await e2ee.decrypt(Uint8Array.from(atob(encryptedFilename), c => c.charCodeAt(0)));
+                filename = decoder.decode(decryptedFilename);
             }else{
                 filename = "downloaded-file";
             }
 
+            console.log("Downloading file: " + filename);
+
+            // Decrypting data
+
+            if(!result.data){
+                throw new Error("Failed to create download");
+            }
+
+            // TODO: complete downloading
+            console.log("fileData: " + result.data);
+            const fileData:Blob = result.data;
+
+            let bufferSize = 64 * 1024 // 64KB
+            let offset = 0;
+            let size = 0;
+
+            while (size > 0){
+                bufferSize = Math.min(size, bufferSize);
+                const decryptedBuffer = await e2ee.decrypt(new Uint8Array(await fileData.slice(offset, offset + bufferSize).arrayBuffer()));
+
+                offset += bufferSize;
+                size -= bufferSize;
+            }
+
+                offset += bufferSize;
+
+
+
+            // const blobData = new Blob([decryptedFileData], {type: "application/octet-stream"});
+
             // Create a temporary URL
-            const url = window.URL.createObjectURL(result.data);
+            const url = window.URL.createObjectURL(blobData);
             const link = document.createElement('a');
             link.href = url;
             link.setAttribute('download', filename);

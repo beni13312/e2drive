@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from "react";
-import {listTrash, delete_item} from "../api/storage.ts";
+import {listTrash, delete_item, restoreFromTrash} from "../api/storage.ts";
 import E2ee from "../core/crypto/e2ee.ts";
 import FilesTable from "./FilesTable.tsx";
 import {ContextMenu, type ContextMenuType} from "./ContextMenu.tsx";
@@ -135,6 +135,17 @@ function FilesTrash({encryptionKey, onReady}:Props){
         }
     }, []);
 
+
+    const handleRestoreFromTrash = async (id:string | undefined)=>{
+        if(!id) return;
+        const result = await restoreFromTrash(id);
+        if(result.restoreFromTrash){
+            console.log("Item restored from trash");
+        }
+        setRefreshTrigger(!refreshTrigger);
+    }
+
+
     const handleDelete = async (id:string | undefined)=>{
         if(!id) return;
         const result = await delete_item(id);
@@ -156,6 +167,7 @@ function FilesTrash({encryptionKey, onReady}:Props){
                     onEvent={()=> handleContextMenuClose()}
                     posX={contextMenu.x} posY={contextMenu.y}
                     type={contextMenu.type}
+                    handleRestoreFromTrash={()=> handleRestoreFromTrash(contextMenu.id)}
                     handleDelete={()=> handleDelete(contextMenu.id)}
                 />
             }

@@ -13,6 +13,7 @@ const port = process.env.PORT || 3000;
 app.use(cors({
     origin: "https://e2drive.local:4443",
     credentials: true,
+    exposedHeaders: ["X-Encrypted-Filename"]
 }));
 app.use(express.json());
 app.use(cookieParser());

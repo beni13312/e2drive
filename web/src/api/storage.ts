@@ -23,7 +23,7 @@ export async function getEmail(){
 
 export async function listFiles(path:string | null) {
     if(!path) path = '/';
-    return await api.get(`/api/storage/list?path=${encodeURIComponent(path)}`, {
+    return await api.get(`/api/storage/files?path=${encodeURIComponent(path)}`, {
 
     }).then((res)=>{
         return res.data;
@@ -44,7 +44,7 @@ export async function listTrash() {
 }
 
 /*
-FileList object
+FileList object example
 File
   lastModified: 1783284810115
   lastModifiedDate: Sun Jul 05 2026 22:53:30 GMT+0200 (Central European Summer Time) {}
@@ -125,7 +125,10 @@ export async function downloadFiles(fileId:string) {
             responseType: "blob"
         }
     ).then((res)=>{
-        return res.data;
+        return {
+            data: res.data,
+            encryptedFilename: res.headers["x-encrypted-filename"]
+        };
     }).catch((error) => {
         console.log(error.response);
         return error.response.data;
@@ -133,7 +136,17 @@ export async function downloadFiles(fileId:string) {
 }
 
 export async function moveToTrash(id:string) {
-    return await api.patch(`/api/storage/moveToTrash?id=${id}`,
+    return await api.patch(`/api/storage/moveToTrash?id=${encodeURIComponent(id)}`,
+    ).then((res)=>{
+        return res.data;
+    }).catch((error) => {
+        console.log(error.response);
+        return error.response.data;
+    });
+}
+
+export async function restoreFromTrash(id:string) {
+    return await api.patch(`/api/storage/restoreFromTrash?id=${encodeURIComponent(id)}`,
     ).then((res)=>{
         return res.data;
     }).catch((error) => {
@@ -143,7 +156,7 @@ export async function moveToTrash(id:string) {
 }
 
 export async function delete_item(id:string) {
-    return await api.delete(`/api/storage/delete?id=${id}`,
+    return await api.delete(`/api/storage/delete?id=${encodeURIComponent(id)}`,
     ).then((res)=>{
         return res.data;
     }).catch((error) => {
