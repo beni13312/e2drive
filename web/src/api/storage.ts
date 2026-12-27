@@ -133,10 +133,7 @@ export async function downloadFiles(fileId:string) {
 }
 
 export async function moveToTrash(id:string) {
-    return await api.post("/api/storage/moveToTrash",
-        {
-            id: id
-        }
+    return await api.patch(`/api/storage/moveToTrash?id=${id}`,
     ).then((res)=>{
         return res.data;
     }).catch((error) => {
@@ -146,10 +143,7 @@ export async function moveToTrash(id:string) {
 }
 
 export async function delete_item(id:string) {
-    return await api.post("/api/storage/delete",
-        {
-            id: id
-        }
+    return await api.delete(`/api/storage/delete?id=${id}`,
     ).then((res)=>{
         return res.data;
     }).catch((error) => {

@@ -174,7 +174,7 @@ router.get("/list", async (req, res) => {
                 modDate: row.modified_at
             });
         }
-        console.log(response);
+
         if(response) {
             return res.status(200).json(response);
         }else {
@@ -256,7 +256,7 @@ router.get("/trash", async (req, res) => {
                 modDate: row.modified_at
             });
         }
-        console.log(response);
+
         if(response) {
             return res.status(200).json(response);
         }else {
@@ -463,20 +463,14 @@ router.get("/download", async (req, res) => {
 });
 
 
-router.post("/moveToTrash", async (req, res) => {
+router.patch("/moveToTrash", async (req, res) => {
     try{
         const sessionCookie = req.cookies["session"];
 
         const tokenHash = crypto.hash("sha256", sessionCookie);
 
-        if(!req.body){
-            return res.status(400).json({error: "Failed to read request"});
-        }
-
-        const body = req.body;
-
-        const requestedId = body.id;
-        console.log("Move to trash id: ", requestedId);
+        const fileId = String(req.query.id);
+        console.log("Move to trash id: " + fileId);
 
         const result = await db()`
                                     WITH "current_user" AS (
@@ -486,12 +480,12 @@ router.post("/moveToTrash", async (req, res) => {
 
                                     "update_files" AS (
                                         UPDATE files SET in_trash = true 
-                                        WHERE id = ${requestedId} AND owner_id = (SELECT id FROM "current_user")
+                                        WHERE id = ${fileId} AND owner_id = (SELECT id FROM "current_user")
                                         RETURNING 1
                                      ),
                                     "update_folders" AS (
                                         UPDATE folders SET in_trash = true 
-                                        WHERE id = ${requestedId} AND owner_id = (SELECT id FROM "current_user")
+                                        WHERE id = ${fileId} AND owner_id = (SELECT id FROM "current_user")
                                         RETURNING 1
                                     )
                                     SELECT 1 AS "moveToTrash" FROM update_files
@@ -512,20 +506,14 @@ router.post("/moveToTrash", async (req, res) => {
     }
 });
 
-router.post("/delete", async (req, res) => {
+router.delete("/delete", async (req, res) => {
     try{
         const sessionCookie = req.cookies["session"];
 
         const tokenHash = crypto.hash("sha256", sessionCookie);
 
-        if(!req.body){
-            return res.status(400).json({error: "Failed to read request"});
-        }
-
-        const body = req.body;
-
-        const fileId = body.id;
-        console.log("Delete id: ", fileId);
+        const fileId = String(req.query.id);
+        console.log("Delete id: " + fileId);
 
         const result = await db()`
                                     WITH "current_user" AS (
