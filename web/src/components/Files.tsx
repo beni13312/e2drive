@@ -259,7 +259,7 @@ function Files({encryptionKey, onReady}:Props) {
                 return;
             }
 
-            let bufferSize = 64 * 1024 // 64KB
+            const bufferSize = 64 * 1024 // 64KB
             let size = f.size;
             let offset = 0;
 
@@ -268,10 +268,9 @@ function Files({encryptionKey, onReady}:Props) {
                 async start(controller){
                     try{
                         while (size > 0){
-                            bufferSize = Math.min(size, bufferSize);
-                            console.log("uploading");
                             const encryptedBuffer = await e2ee.encrypt(new Uint8Array(await f.slice(offset, offset + bufferSize).arrayBuffer()));
 
+                            console.log(`Uploading: ${encryptedBuffer.length} B`);
                             controller.enqueue(encryptedBuffer);
 
                             offset += bufferSize;
@@ -331,45 +330,86 @@ function Files({encryptionKey, onReady}:Props) {
 
             console.log("Downloading file: " + filename);
 
+
+
             // Decrypting data
 
             if(!result.data){
                 throw new Error("Failed to create download");
             }
 
-            // TODO: complete downloading
             console.log("fileData: " + result.data);
             const fileData:Blob = result.data;
 
-            let bufferSize = 64 * 1024 // 64KB
-            let offset = 0;
-            let size = 0;
 
-            while (size > 0){
-                bufferSize = Math.min(size, bufferSize);
-                const decryptedBuffer = await e2ee.decrypt(new Uint8Array(await fileData.slice(offset, offset + bufferSize).arrayBuffer()));
+            if(!window.showSaveFilePicker){
+                console.log("Your browser does not support showSaveFilePicker, fallback to in memory solution");
 
-                offset += bufferSize;
-                size -= bufferSize;
+                const memoryLimit = 500 * 1024 * 1024; // 500 MB limit
+
+                if(fileData.size > memoryLimit){
+                    throw new Error(`File size is too big for processing in memory, the limit is ${memoryLimit} MB`);
+                }
+
+                const bufferSize = 64 * 1024 // 64 KB
+                const encryptedBufferSize = bufferSize + 12 + 16; // buffer size + IV + AEAD tag
+                let offset = 0;
+                let decryptedOffset = 0;
+                let size = fileData.size;
+
+                let memoryBuffer: Uint8Array<ArrayBuffer> = new Uint8Array(fileData.size);
+
+                while (size > 0){
+                    const decryptedBuffer = await e2ee.decrypt(new Uint8Array(await fileData.slice(offset, offset + encryptedBufferSize).arrayBuffer()));
+                    console.log(`Downloading: ${decryptedBuffer.length} B`);
+
+                    memoryBuffer.set(decryptedBuffer, decryptedOffset);
+
+                    offset += encryptedBufferSize;
+                    decryptedOffset += bufferSize;
+                    size -= encryptedBufferSize;
+                }
+
+                let blobData = new Blob([memoryBuffer]);
+
+                // Create a temporary URL
+                const url = window.URL.createObjectURL(blobData);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', filename);
+                document.body.appendChild(link);
+                link.click();
+
+                // Clean up memory
+                link.remove();
+                window.URL.revokeObjectURL(url);
+
+            }else {
+
+                const fileSave = await window.showSaveFilePicker({
+                    suggestedName: filename
+                });
+
+                const writeable = await fileSave.createWritable()
+
+                const bufferSize = 64 * 1024 // 64 KB
+                const encryptedBufferSize = bufferSize + 12 + 16; // buffer size + IV + AEAD tag
+                let offset = 0;
+                let size = fileData.size;
+
+                while (size > 0) {
+                    const decryptedBuffer = await e2ee.decrypt(new Uint8Array(await fileData.slice(offset, offset + encryptedBufferSize).arrayBuffer()));
+                    console.log(`Downloading: ${decryptedBuffer.length} B`);
+
+                    await writeable.write(decryptedBuffer);
+
+                    offset += encryptedBufferSize;
+                    size -= encryptedBufferSize;
+                }
+
+                await writeable.close();
             }
 
-                offset += bufferSize;
-
-
-
-            // const blobData = new Blob([decryptedFileData], {type: "application/octet-stream"});
-
-            // Create a temporary URL
-            const url = window.URL.createObjectURL(blobData);
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', filename);
-            document.body.appendChild(link);
-            link.click();
-
-            // Clean up memory
-            link.remove();
-            window.URL.revokeObjectURL(url);
         }catch (error){
             console.error("Download failed: ", error);
         }
