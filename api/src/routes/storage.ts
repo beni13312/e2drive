@@ -433,7 +433,7 @@ router.get("/download", async (req, res) => {
                                     JOIN sessions ON sessions.user_id=owner_id
                                     WHERE sessions.token=${tokenHash} AND files.id=${fileId}`;
 
-        const encryptedFilename = result[0].filename;
+        const encryptedFilename:string = result[0].filename;
 
         if(encryptedFilename){
             const fs = new Filesystem();
@@ -442,7 +442,7 @@ router.get("/download", async (req, res) => {
             console.log("Download: " + validatedPath);
 
             if(validatedPath){
-                res.setHeader("X-Encrypted-Filename", encryptedFilename);
+                res.setHeader("X-Encrypted-Filename", encodeURIComponent(encryptedFilename));
                 return res.download(filePath, (err)=>{
                     if (err && !res.headersSent) {
                         console.log("Failed to send download: " + err);

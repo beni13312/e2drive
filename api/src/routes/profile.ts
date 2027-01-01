@@ -9,7 +9,7 @@ router.get("/", async (req, res) => {
         const sessionCookie = req.cookies["session"];
 
         const tokenHash = crypto.hash("sha256", sessionCookie);
-        const result =  await db()`SELECT json_build_object('name', users.name, 'quota', users.storage_quota) AS profile FROM users 
+        const result =  await db()`SELECT json_build_object('name', users.name, 'quota', users.storage_quota, 'isAdmin', users.is_admin) AS profile FROM users 
                         JOIN sessions ON sessions.user_id = users.id WHERE sessions.token=${tokenHash}`;
         const profileData = result[0];
 

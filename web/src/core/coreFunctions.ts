@@ -12,6 +12,7 @@ export async function handleLogOut(onLogOut:()=>void, navigate:NavigateFunction)
 export interface ProfileData{
     name: string;
     quota: number;
+    isAdmin: boolean;
     error?: string;
 }
 

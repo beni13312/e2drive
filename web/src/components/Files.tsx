@@ -322,7 +322,7 @@ function Files({encryptionKey, onReady}:Props) {
             let filename: string;
 
             if(encryptedFilename !== ""){
-                const decryptedFilename = await e2ee.decrypt(Uint8Array.from(atob(encryptedFilename), c => c.charCodeAt(0)));
+                const decryptedFilename = await e2ee.decrypt(Uint8Array.from(atob(decodeURIComponent(encryptedFilename)), c => c.charCodeAt(0)));
                 filename = decoder.decode(decryptedFilename);
             }else{
                 filename = "downloaded-file";

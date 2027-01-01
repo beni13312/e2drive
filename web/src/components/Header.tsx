@@ -3,16 +3,18 @@ import SettingsIcon from "../assets/icons/settings.svg?react";
 import InformationIcon from "../assets/icons/info.svg?react"
 import LogOutIcon from "../assets/icons/logout.svg?react";
 import SearchIcon from "../assets/icons/search.svg?react";
+import AdminIcon from "../assets/icons/administration.svg?react";
 import {handleLogOut} from "../core/coreFunctions.ts";
 import React, {useEffect, useRef, useState} from "react";
 import {useNavigate} from "react-router-dom";
 
 interface Props{
-    onLogOut: () => void
-    profileName: string
+    onLogOut: () => void;
+    profileName: string;
+    isAdmin: boolean;
 }
 
-function Header({onLogOut, profileName}:Props){
+function Header({onLogOut, profileName, isAdmin}:Props){
     const navigate = useNavigate();
     const [isProfileDropDown, setProfileDropDown] = useState(false);
     const profileDropDownRef = useRef<HTMLLIElement>(null);
@@ -57,9 +59,28 @@ function Header({onLogOut, profileName}:Props){
                         isProfileDropDown && (
                             <div className="profile-drop-down w-50 z-1 rounded-lg top-16 right-0 absolute bg-app-bg shadow-[4px_4px_8px_rgba(0,0,0,0.15)]">
                                 <ul>
-                                    <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><SettingsIcon className="fill-app-text"/> Settings</li>
-                                    <li className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><InformationIcon className="fill-app-text"/> Information</li>
-                                    <li onClick={() => handleLogOut(onLogOut, navigate)} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer"><LogOutIcon className="fill-app-text"/> Log out</li>
+                                    <li>
+                                        <button className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer w-full">
+                                            <SettingsIcon className="fill-app-text"/> Settings
+                                        </button>
+                                    </li>
+                                { isAdmin && 
+                                    <li>
+                                        <button className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer w-full">
+                                            <AdminIcon className="fill-app-text"/> Administration
+                                        </button>
+                                    </li>
+                                    }
+                                    <li>
+                                        <button className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer w-full">
+                                            <InformationIcon className="fill-app-text"/> Information
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button onClick={() => handleLogOut(onLogOut, navigate)} className="p-2 hover:bg-app-hover hover:rounded-lg flex gap-3 cursor-pointer w-full">
+                                            <LogOutIcon className="fill-app-text"/> Log out
+                                        </button>
+                                    </li>
                                 </ul>
                             </div>
                         )

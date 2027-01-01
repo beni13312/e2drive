@@ -20,12 +20,14 @@ function PersonalFiles({onLogOut, encryptionKey}:Props){
 
     const [isLoaded, setIsLoaded] = useState(false);
     const [profileName, setProfileName] = useState("");
+    const [isAdmin, setIsAdmin] = useState(false);
     const [storageQuota, setstorageQuota] = useState<number>(0);
 
     const handleProfileData = async ()=>{
         const result:ProfileData = await getProfileData();
         if (result){
             setProfileName(result.name);
+            setIsAdmin(result.isAdmin);
             setstorageQuota(result.quota);
         }
     }
@@ -45,7 +47,7 @@ function PersonalFiles({onLogOut, encryptionKey}:Props){
                 !isLoaded && <Loading />
             }
             <div className={`dashboard ${isLoaded ? "flex" : "hidden"} h-dvh flex-col overflow-hidden`}>
-                    <Header onLogOut={onLogOut} profileName={profileName} />
+                    <Header onLogOut={onLogOut} profileName={profileName} isAdmin={isAdmin} />
                     <main className="main w-full min-h-0 flex-1 mb-10">
                         <FilesSidebar storageQuota={storageQuota}/>
                         { isStoragePlace && (
